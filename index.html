@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Molecule stereogram</title>
-<meta name="claude:search" content="Draw an organic molecule as a bond-line (skeletal) structure and the page turns it into an animated random-dot autostereogram, a Magic Eye style hidden 3D picture, of the rotating ball-and-stick model. Includes a ChemDraw-like sketcher with rings, wedge and hash bonds, charges and examples, a 3D preview, controls for parallel or cross-eyed viewing, a full-window view and export of a looping 360 degree animated GIF. Chemistry teaching tool, single page, light and dark themes.">
+<meta name="claude:search" content="Draw an organic molecule as a bond-line (skeletal) structure and the page turns it into an animated random-dot autostereogram, a Magic Eye style hidden 3D picture, of the rotating ball-and-stick model. Includes a ChemDraw-like sketcher with rings, wedge and hash bonds, charges and examples, a 3D preview, random-dot patterns or your own picture as the pattern, parallel or cross-eyed viewing, a full-window view and export of a looping 360 degree animated GIF. Chemistry teaching tool, single page, light and dark themes.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
@@ -79,12 +79,6 @@ kbd{font:500 .78rem var(--mono);border:1px solid var(--line);border-radius:4px;p
       <span class="step">1</span><h2 id="h-draw">Draw the structure</h2><span class="spacer"></span>
       <select id="example" class="pick" aria-label="Load an example molecule">
         <option value="">Load an example…</option>
-        <option value="cyclohexane">Cyclohexane</option>
-        <option value="benzene">Benzene</option>
-        <option value="banana">Isopentyl acetate (banana oil)</option>
-        <option value="aspirin">Aspirin</option>
-        <option value="caffeine">Caffeine</option>
-        <option value="alanine">L-Alanine (wedge bond)</option>
       </select>
     </div>
     <div class="toolbar" role="toolbar" aria-label="Drawing tools">
@@ -137,13 +131,13 @@ kbd{font:500 .78rem var(--mono);border:1px solid var(--line);border-radius:4px;p
       <canvas id="model" tabindex="0" aria-label="Rotating ball-and-stick model of the drawn molecule. Drag or use the arrow keys to turn it."></canvas>
       <p id="model-empty" hidden>Draw a structure and its 3D model appears here.</p>
     </div>
-    <div class="readout"><span id="formula">C<sub>6</sub>H<sub>12</sub></span><span id="mass"></span><span id="count"></span></div>
+    <div class="readout"><span id="formula">C<sub>12</sub>H<sub>17</sub>N<sub>2</sub>O<sub>4</sub>P</span><span id="mass"></span><span id="count"></span></div>
     <p class="warn" id="warn" hidden>An atom ringed in red has more bonds than it can hold, so the 3D shape may be off.</p>
     <div class="row">
       <label class="check"><input type="checkbox" id="show-h" checked> Show hydrogens</label>
       <button class="act" id="reset-view">Reset view</button>
     </div>
-    <p class="fine">Drag the model to turn it. <span id="build-ms"></span><br>The shape comes from a small built-in force field. It gives a sensible conformer, not a computed energy minimum.</p>
+    <p class="fine">Drag the model to turn it. <span id="build-ms"></span><br>Examples load with a reference conformer (conformer search, then MMFF94 minimization). Anything you draw or edit is solved by a small built-in force field, which gives a sensible shape but not a computed energy minimum.</p>
   </section>
 </div>
 
@@ -170,8 +164,7 @@ html.max-open{overflow:hidden}
 #stereo.grabbing,#model.grabbing{cursor:grabbing}
 .stereo-stage.max #stereo{touch-action:none}
 .turn-hint{margin:-4px 0 0}
-.panel{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:20px 28px}
-@media (max-width:860px){.panel{grid-template-columns:minmax(0,1fr)}}
+.panel{display:flex;flex-direction:column;gap:22px}
 .controls{display:flex;flex-wrap:wrap;gap:14px 22px;align-content:start}
 .seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
 .seg button{border:0;background:var(--surface);padding:7px 12px;font-size:.9rem;cursor:pointer;border-right:1px solid var(--line)}
@@ -182,12 +175,27 @@ html.max-open{overflow:hidden}
 .btn:hover{border-color:var(--accent)}
 .btn.primary{border-color:var(--accent);color:var(--accent)}
 .btn[aria-pressed="true"].primary{background:var(--accent);color:var(--accent-ink)}
-.sliders{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px 22px;flex-basis:100%}
-.slider label{display:flex;justify-content:space-between;gap:8px;font-size:.86rem}
+.sliders{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);align-items:end;gap:10px 22px;flex-basis:100%}
+@media (max-width:720px){.sliders{grid-auto-flow:row;grid-template-columns:repeat(2,minmax(0,1fr))}}
+.slider label{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 8px;font-size:.86rem}
 .slider output{font:400 .78rem var(--mono);color:var(--muted);font-variant-numeric:tabular-nums}
 .slider input{width:100%;accent-color:var(--accent);margin:4px 0 0}
-.howto h3{font-size:1rem;font-weight:600;margin-bottom:6px}
-.howto ul{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:7px;font-size:.92rem;max-width:62ch}
+.patterns{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.pat{width:44px;height:44px;padding:0;border:2px solid var(--line);border-radius:8px;overflow:hidden;cursor:pointer;background:var(--surface);flex:none}
+.pat img{display:block;width:100%;height:100%;object-fit:cover}
+.pat:hover{border-color:var(--accent)}
+.pat[aria-pressed="true"]{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent)}
+.pat[hidden]{display:none}
+#pat-dots{background:repeating-conic-gradient(#0d1117 0% 25%,#f2f4f3 0% 50%) 0 0/6px 6px}
+.wide{flex-basis:100%}
+.controls.picture .dots-only,.controls:not(.picture) .picture-only,.controls.shimmering .still-only{display:none}
+.instructions{border-top:1px solid var(--line);padding-top:18px;display:flex;flex-direction:column;gap:14px}
+.instructions h3{font-size:1.2rem;font-weight:600;letter-spacing:-.01em}
+.instructions h4{font:500 .7rem/1 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:0 0 8px}
+.instructions ol{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:5px;font-size:.93rem;max-width:68ch}
+.instructions dl{margin:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:12px 32px;font-size:.92rem}
+.instructions dt{font-weight:600}
+.instructions dd{margin:2px 0 0;color:var(--muted)}
 </style>
 <section class="card" aria-labelledby="h-stereo">
   <div class="card-head stereo-head"><span class="step">3</span><h2 id="h-stereo">Find it in the dots</h2><span class="spacer"></span>
@@ -201,7 +209,7 @@ html.max-open{overflow:hidden}
       <button class="btn" id="max-exit" title="Esc also exits">Exit full view</button>
     </div>
   </div>
-  <p class="fine turn-hint">Drag the picture to turn the molecule yourself, or click it and use the arrow keys. It is easiest with the spin paused, and frozen dots keep the static steady while you turn.</p>
+  <p class="fine turn-hint">Drag the picture to turn the molecule yourself, or click it and use the arrow keys.</p>
   <div class="gif-panel" id="gif-panel" hidden>
     <div class="gif-opts">
       <div class="group"><span>Width</span>
@@ -222,18 +230,27 @@ html.max-open{overflow:hidden}
     </div>
   </div>
   <div class="panel">
-    <div class="controls">
+    <div class="controls" id="controls">
+      <div class="group wide"><span>Pattern</span>
+        <div class="patterns" id="patterns">
+          <button class="pat" id="pat-dots" data-pattern="dots" aria-pressed="true" title="Random dots" aria-label="Pattern: random dots"></button>
+          <button class="pat" id="pat-custom" data-pattern="custom" aria-pressed="false" title="Your own picture" aria-label="Pattern: your own picture" hidden></button>
+          <button class="btn" id="pat-upload">Use your own picture</button>
+          <input type="file" id="pat-file" accept="image/*" hidden>
+        </div>
+        <p class="fine" id="pat-note" role="status"></p>
+      </div>
       <div class="group"><span>Viewing</span><div class="seg">
         <button id="view-parallel" data-view="parallel" aria-pressed="true">Parallel</button>
         <button id="view-cross" data-view="cross" aria-pressed="false">Cross-eyed</button>
       </div></div>
-      <div class="group"><span>Dots</span><div class="seg">
-        <button id="dots-shimmer" data-dots="shimmer" aria-pressed="true">Shimmering</button>
-        <button id="dots-frozen" data-dots="frozen" aria-pressed="false">Frozen</button>
+      <div class="group dots-only"><span>Dots</span><div class="seg">
+        <button id="dots-shimmer" data-dots="shimmer" aria-pressed="false">Shimmering</button>
+        <button id="dots-frozen" data-dots="frozen" aria-pressed="true">Frozen</button>
       </div></div>
-      <div class="group"><span>Colors</span><div class="seg">
-        <button id="pal-ink" data-palette="ink" aria-pressed="true"><i class="sw" style="background:linear-gradient(90deg,#0d1117 50%,#f2f4f3 50%)"></i>Ink</button>
-        <button id="pal-confetti" data-palette="confetti" aria-pressed="false"><i class="sw" style="background:conic-gradient(#f2aa4c,#e94f37,#3f88c5,#44bba4,#f2aa4c)"></i>Confetti</button>
+      <div class="group dots-only"><span>Colors</span><div class="seg">
+        <button id="pal-ink" data-palette="ink" aria-pressed="false"><i class="sw" style="background:linear-gradient(90deg,#0d1117 50%,#f2f4f3 50%)"></i>Ink</button>
+        <button id="pal-confetti" data-palette="confetti" aria-pressed="true"><i class="sw" style="background:conic-gradient(#f2aa4c,#e94f37,#3f88c5,#44bba4,#f2aa4c)"></i>Confetti</button>
         <button id="pal-sea" data-palette="sea" aria-pressed="false"><i class="sw" style="background:linear-gradient(90deg,#1167b1 50%,#d0efff 50%)"></i>Sea</button>
       </div></div>
       <div class="group"><span>Motion and answer</span><div>
@@ -241,19 +258,46 @@ html.max-open{overflow:hidden}
         <button class="btn primary" id="reveal" aria-pressed="false">Show the answer</button>
       </div></div>
       <div class="sliders">
-        <div class="slider"><label for="speed">Spin speed <output id="speed-out" for="speed"></output></label><input type="range" id="speed" min="0.2" max="2" step="0.05" value="0.6"></div>
-        <div class="slider"><label for="depth">Depth <output id="depth-out" for="depth"></output></label><input type="range" id="depth" min="0.2" max="0.5" step="0.01" value="0.34"></div>
-        <div class="slider"><label for="strip">Strip width <output id="strip-out" for="strip"></output></label><input type="range" id="strip" min="44" max="170" step="1" value="120"></div>
-        <div class="slider"><label for="dot">Dot size <output id="dot-out" for="dot"></output></label><input type="range" id="dot" min="1" max="4" step="1" value="1"></div>
+        <div class="slider"><label for="speed">Spin speed <output id="speed-out" for="speed"></output></label><input type="range" id="speed" min="0.2" max="2" step="0.05" value="0.2"></div>
+        <div class="slider"><label for="depth">Depth <output id="depth-out" for="depth"></output></label><input type="range" id="depth" min="0.2" max="0.5" step="0.01" value="0.5"></div>
+        <div class="slider"><label for="strip">Strip width <output id="strip-out" for="strip"></output></label><input type="range" id="strip" min="44" max="170" step="1" value="98"></div>
+        <div class="slider dots-only"><label for="dot">Dot size <output id="dot-out" for="dot"></output></label><input type="range" id="dot" min="1" max="4" step="1" value="1"></div>
+        <div class="slider still-only"><label for="fade">Echo fade <output id="fade-out" for="fade"></output></label><input type="range" id="fade" min="0" max="0.85" step="0.05" value="0.85"></div>
+        <div class="slider picture-only"><label for="zoom">Picture zoom <output id="zoom-out" for="zoom"></output></label><input type="range" id="zoom" min="1" max="4" step="0.25" value="1.5"></div>
       </div>
     </div>
-    <div class="howto">
-      <h3>Seeing it</h3>
-      <ul>
-        <li><b>Parallel</b> suits most people. Relax your eyes as if looking at something far behind the screen. When the two white dots become three, hold still and the molecule lifts out of the static.</li>
-        <li><b>Cross-eyed</b> works too, but switch Viewing to Cross-eyed first. Otherwise the molecule sinks into the page.</li>
-        <li><b>Stuck?</b> Pause the spin and freeze the dots, sit farther back, or narrow the strips. On a projector the strips are too wide for parallel viewing, so use Cross-eyed there.</li>
-      </ul>
+    <div class="instructions" aria-labelledby="h-instructions">
+      <h3 id="h-instructions">Instructions</h3>
+      <div>
+        <h4>How to see it</h4>
+        <ol>
+          <li>Sit square to the screen, about an arm&rsquo;s length away.</li>
+          <li>Relax your eyes as if looking at something far behind the screen, until the two white dots at the top become three.</li>
+          <li>Hold the middle dot steady. Within a few seconds the molecule lifts out of the pattern in 3D.</li>
+          <li>If it will not come, pause the spin, sit farther back, or narrow the strips. To cross your eyes instead, switch Viewing to Cross-eyed first.</li>
+        </ol>
+      </div>
+      <div>
+        <h4>Controls</h4>
+        <dl>
+          <div><dt>Pattern</dt><dd>What the stereogram is drawn with: random dots, or a picture of your own (any image file; it stays in this browser tab). A picture repeats once per strip.</dd></div>
+          <div><dt>Viewing</dt><dd>Parallel is for looking through the screen, Cross-eyed for crossing your eyes in front of it. With the wrong one the molecule sinks into the page instead of rising. Use Cross-eyed on a projector, where the strips are too wide for parallel viewing.</dd></div>
+          <div><dt>Dots</dt><dd>Shimmering redraws the dots every frame, so nothing shows until your eyes lock in. Frozen keeps one set of dots, which is steadier to hold but ripples as the molecule turns. Dot patterns only.</dd></div>
+          <div><dt>Colors</dt><dd>The dot colors: Ink, Confetti or Sea. The depth is identical in all three. Ink gives the smallest GIF files.</dd></div>
+          <div><dt>Pause spin</dt><dd>Stops and restarts the rotation. A still picture is the easiest one to lock onto.</dd></div>
+          <div><dt>Show the answer</dt><dd>Swaps the stereogram for the plain 3D model, so you can check what you should be seeing. Press it again to go back.</dd></div>
+          <div><dt>Spin speed</dt><dd>How long one full turn takes. It also sets the length of an exported GIF.</dd></div>
+          <div><dt>Depth</dt><dd>How far the molecule stands out from the background. Deep is more dramatic, shallow is easier to hold.</dd></div>
+          <div><dt>Strip width</dt><dd>The distance between repeats, which is how far apart your eyes have to aim. Narrower is easier. For parallel viewing it must be smaller on screen than the gap between your pupils, about 6 cm.</dd></div>
+          <div><dt>Dot size</dt><dd>The size of each dot. Larger dots read better from a distance but give a coarser molecule. Dot patterns only.</dd></div>
+          <div><dt>Echo fade</dt><dd>Shown with frozen dots or a picture. Softens the copies of the molecule&rsquo;s outline that repeat in the neighboring strips. Off gives the exact, classic stereogram.</dd></div>
+          <div><dt>Picture zoom</dt><dd>Shown with your own picture. Sets how much of it each strip shows: 1&times; is the full width, higher values zoom in on the middle.</dd></div>
+          <div><dt>Turning by hand</dt><dd>Drag the stereogram or the 3D model, or click either one and use the arrow keys (hold Shift for bigger steps). Reset view, under the model, returns to the starting position.</dd></div>
+          <div><dt>Show hydrogens</dt><dd>Under the 3D model. Hides or shows hydrogen atoms in both the model and the stereogram. Hiding them makes large molecules easier to read.</dd></div>
+          <div><dt>Maximize</dt><dd>Fills the window, or the whole screen where the browser allows it, with the stereogram. Move the mouse for Pause spin and Exit. Esc exits and Space pauses.</dd></div>
+          <div><dt>Export GIF</dt><dd>Saves one full 360&deg; turn as a looping animated GIF with the current settings. Choose the width and the number of frames, and show the GIF at its exported size so the depth survives.</dd></div>
+        </dl>
+      </div>
     </div>
   </div>
 </section>
@@ -523,7 +567,7 @@ function minimize(ff, pos, maxIter) {
    build3D: drawn molecule -> { atoms:[{el,x,y,z}], bonds:[{a,b,order,perp}] }
    stereo on a bond: 0 plain, 1 wedge (b comes toward the viewer), 2 hash (b goes away)
    ============================================================ */
-function build3D(mol, opts) {
+function build3DOnce(mol, opts) {
   opts = opts || {};
   const rand = mulberry32(opts.seed || 20261217);
   const n0 = mol.atoms.length;
@@ -601,7 +645,9 @@ function build3D(mol, opts) {
       });
     }
   }
-  for (let i = 0; i < n0; i++) if (colour[i] && hyb[i] === 3) seed[i][2] += 0.25 * colour[i];
+  let puckered = 0;
+  const flip = opts.pucker === -1 ? -1 : 1;
+  for (let i = 0; i < n0; i++) if (colour[i] && hyb[i] === 3) { seed[i][2] += 0.25 * colour[i] * flip; puckered++; }
 
   /* a four-substituent centre drawn as a flat cross: lift alternate arms so it can fold into a tetrahedron */
   const hasStereo = new Uint8Array(n0);
@@ -836,14 +882,64 @@ function build3D(mol, opts) {
     }
     out.bonds.push({ a: bd.a, b: bd.b, order: bd.order, perp: perp });
   });
-  out.energy = res.energy; out.iterations = res.iterations;
+  out.energy = res.energy; out.iterations = res.iterations; out.puckered = puckered;
   out._ff = ff; out._pos = pos; out._hyb = allHyb;
   return out;
 }
 
-if (typeof module !== 'undefined' && module.exports) {
-  module.exports = { ELEMENTS, ELEMENT_ORDER, perceive, molFormula, build3D, dihedral, energyGrad, implicitHCount, maxValence, mulberry32 };
+/* Saturated rings can pucker two ways (the two chairs of a six-ring). Solve both and keep the
+   lower-energy one, so substituents end up equatorial where they should. */
+function build3D(mol, opts) {
+  opts = opts || {};
+  const a = build3DOnce(mol, opts);
+  if (!a.puckered || opts.pucker) return a;
+  const b = build3DOnce(mol, Object.assign({}, opts, { pucker: -1 }));
+  return b.energy < a.energy - 1e-6 ? b : a;
 }
+
+/* Side-by-side sticks of double and triple bonds lie in the plane of the neighbouring substituents. */
+function modelFromCoords(atoms, bonds) {
+  const adj = atoms.map(function () { return []; });
+  bonds.forEach(function (b) { adj[b.a].push(b.b); adj[b.b].push(b.a); });
+  const P3 = function (i) { return [atoms[i].x, atoms[i].y, atoms[i].z]; };
+  return { atoms: atoms, bonds: bonds.map(function (bd) {
+    let perp = [0, 0, 1];
+    if (bd.order > 1) {
+      const axis = vnorm(vsub(P3(bd.b), P3(bd.a)));
+      let ref = null;
+      adj[bd.a].forEach(function (x) { if (x !== bd.b && !ref) ref = vsub(P3(x), P3(bd.a)); });
+      adj[bd.b].forEach(function (x) { if (x !== bd.a && !ref) ref = vsub(P3(x), P3(bd.b)); });
+      const p = ref ? vsub(ref, vscale(axis, vdot(ref, axis))) : [0, 0, 0];
+      perp = vlen(p) > 1e-3 ? vnorm(p) : vperp(axis);
+    }
+    return { a: bd.a, b: bd.b, order: bd.order, perp: perp };
+  }) };
+}
+
+if (typeof module !== 'undefined' && module.exports) {
+  module.exports = { ELEMENTS, ELEMENT_ORDER, perceive, molFormula, build3D, build3DOnce, modelFromCoords, dihedral, energyGrad, implicitHCount, maxValence, mulberry32 };
+}
+
+/* ============================================================
+   EXAMPLE MOLECULES (generated by tools/make_presets.py; edit that, not this)
+   atoms: [x, y, element, charge]   bonds: [a, b, order, stereo]
+   xyz / bonds3d: reference 3D conformer (RDKit ETKDG search + MMFF94), posed like the drawing
+   ============================================================ */
+'use strict';
+const PRESETS = [{"key":"cyclohexane","name":"Cyclohexane","group":"Basics","atoms":[[34.64,20.0,"C",0],[34.64,-20.0,"C",0],[-0.0,-40.0,"C",0],[-34.64,-20.0,"C",0],[-34.64,20.0,"C",0],[-0.0,40.0,"C",0]],"bonds":[[0,1,1,0],[1,2,1,0],[2,3,1,0],[3,4,1,0],[4,5,1,0],[5,0,1,0]],"xyz":[["C",1.263,-0.729,0.226],["C",1.263,0.729,-0.226],["C",-0.0,1.458,0.226],["C",-1.263,0.729,-0.226],["C",-1.263,-0.729,0.226],["C",-0.0,-1.458,-0.226],["H",2.146,-1.239,-0.174],["H",1.337,-0.772,1.319],["H",1.337,0.772,-1.319],["H",2.146,1.239,0.174],["H",-0.0,1.543,1.319],["H",0.0,2.478,-0.174],["H",-1.337,0.772,-1.319],["H",-2.146,1.239,0.174],["H",-1.337,-0.772,1.319],["H",-2.146,-1.239,-0.174],["H",-0.0,-1.543,-1.319],["H",-0.0,-2.478,0.174]],"bonds3d":[[0,1,1],[1,2,1],[2,3,1],[3,4,1],[4,5,1],[5,0,1],[0,6,1],[0,7,1],[1,8,1],[1,9,1],[2,10,1],[2,11,1],[3,12,1],[3,13,1],[4,14,1],[4,15,1],[5,16,1],[5,17,1]]},
+{"key":"benzene","name":"Benzene","group":"Basics","atoms":[[34.64,20.0,"C",0],[34.64,-20.0,"C",0],[-0.0,-40.0,"C",0],[-34.64,-20.0,"C",0],[-34.64,20.0,"C",0],[-0.0,40.0,"C",0]],"bonds":[[0,1,1,0],[1,2,2,0],[2,3,1,0],[3,4,2,0],[4,5,1,0],[5,0,2,0]],"xyz":[["C",1.208,-0.697,0.0],["C",1.208,0.697,0.0],["C",0.0,1.395,0.0],["C",-1.208,0.697,0.0],["C",-1.208,-0.697,0.0],["C",0.0,-1.395,0.0],["H",2.149,-1.241,-0.0],["H",2.149,1.241,-0.0],["H",0.0,2.482,-0.0],["H",-2.149,1.241,-0.0],["H",-2.149,-1.241,-0.0],["H",-0.0,-2.482,-0.0]],"bonds3d":[[0,1,1],[1,2,2],[2,3,1],[3,4,2],[4,5,1],[5,0,2],[0,6,1],[1,7,1],[2,8,1],[3,9,1],[4,10,1],[5,11,1]]},
+{"key":"banana","name":"Isopentyl acetate (banana oil)","group":"Basics","atoms":[[-103.92,30.0,"C",0],[-69.28,10.0,"C",0],[-69.28,-30.0,"O",0],[-34.64,30.0,"O",0],[0.0,10.0,"C",0],[34.64,30.0,"C",0],[69.28,10.0,"C",0],[103.92,30.0,"C",0],[69.28,-30.0,"C",0]],"bonds":[[0,1,1,0],[1,2,2,0],[1,3,1,0],[3,4,1,0],[4,5,1,0],[5,6,1,0],[6,7,1,0],[6,8,1,0]],"xyz":[["C",-4.134,-0.777,-0.21],["C",-3.004,0.153,0.108],["O",-3.144,1.313,0.471],["O",-1.814,-0.483,-0.067],["C",-0.665,0.33,0.215],["C",0.58,-0.523,-0.01],["C",1.892,0.184,0.367],["C",3.064,-0.793,0.242],["C",2.157,1.42,-0.494],["H",-5.085,-0.256,-0.066],["H",-4.067,-1.098,-1.253],["H",-4.104,-1.64,0.461],["H",-0.706,0.67,1.257],["H",-0.668,1.195,-0.457],["H",0.609,-0.847,-1.059],["H",0.48,-1.446,0.576],["H",1.831,0.503,1.415],["H",4.002,-0.317,0.544],["H",3.179,-1.146,-0.789],["H",2.912,-1.667,0.884],["H",2.162,1.168,-1.56],["H",1.397,2.19,-0.329],["H",3.127,1.865,-0.247]],"bonds3d":[[0,1,1],[1,2,2],[1,3,1],[3,4,1],[4,5,1],[5,6,1],[6,7,1],[6,8,1],[0,9,1],[0,10,1],[0,11,1],[4,12,1],[4,13,1],[5,14,1],[5,15,1],[6,16,1],[7,17,1],[7,18,1],[7,19,1],[8,20,1],[8,21,1],[8,22,1]]},
+{"key":"aspirin","name":"Aspirin","group":"Basics","atoms":[[86.6,10.0,"C",0],[51.96,-10.0,"C",0],[51.96,-50.0,"O",0],[17.32,10.0,"O",0],[-17.32,-10.0,"C",0],[-17.32,-50.0,"C",0],[-51.96,-70.0,"C",0],[-86.6,-50.0,"C",0],[-86.6,-10.0,"C",0],[-51.96,10.0,"C",0],[-51.96,50.0,"C",0],[-17.32,70.0,"O",0],[-86.6,70.0,"O",0]],"bonds":[[0,1,1,0],[1,2,2,0],[1,3,1,0],[3,4,1,0],[4,5,2,0],[5,6,1,0],[6,7,2,0],[7,8,1,0],[8,9,2,0],[9,10,1,0],[10,11,2,0],[10,12,1,0],[9,4,1,0]],"xyz":[["C",3.362,-0.745,0.186],["C",2.07,-0.147,-0.284],["O",1.829,0.156,-1.445],["O",1.228,0.02,0.81],["C",-0.037,0.49,0.447],["C",-0.272,1.859,0.614],["C",-1.522,2.388,0.298],["C",-2.534,1.551,-0.171],["C",-2.302,0.179,-0.319],["C",-1.049,-0.37,-0.004],["C",-0.803,-1.831,-0.131],["O",0.204,-2.437,0.183],["O",-1.857,-2.488,-0.655],["H",3.869,-0.049,0.858],["H",3.171,-1.696,0.689],["H",4.007,-0.935,-0.677],["H",0.516,2.51,0.981],["H",-1.708,3.453,0.415],["H",-3.509,1.964,-0.42],["H",-3.11,-0.453,-0.679],["H",-1.553,-3.419,-0.696]],"bonds3d":[[0,1,1],[1,2,2],[1,3,1],[3,4,1],[4,5,2],[5,6,1],[6,7,2],[7,8,1],[8,9,2],[9,10,1],[10,11,2],[10,12,1],[9,4,1],[0,13,1],[0,14,1],[0,15,1],[5,16,1],[6,17,1],[7,18,1],[8,19,1],[12,20,1]]},
+{"key":"caffeine","name":"Caffeine","group":"Basics","atoms":[[71.59,70.4,"C",0],[59.23,32.36,"N",0],[82.74,0.0,"C",0],[59.23,-32.36,"N",0],[21.18,-20.0,"C",0],[21.18,20.0,"C",0],[-13.46,40.0,"C",0],[-13.46,80.0,"O",0],[-48.1,20.0,"N",0],[-82.74,40.0,"C",0],[-48.1,-20.0,"C",0],[-82.74,-40.0,"O",0],[-13.46,-40.0,"N",0],[-13.46,-80.0,"C",0]],"bonds":[[0,1,1,0],[1,2,1,0],[2,3,2,0],[3,4,1,0],[4,5,2,0],[5,6,1,0],[6,7,2,0],[6,8,1,0],[8,9,1,0],[8,10,1,0],[10,11,2,0],[10,12,1,0],[12,13,1,0],[5,1,1,0],[12,4,1,0]],"xyz":[["C",2.508,-2.195,-0.0],["N",1.984,-0.852,-0.0],["C",2.72,0.303,-0.0],["N",1.948,1.371,0.0],["C",0.68,0.873,0.0],["C",0.668,-0.489,0.0],["C",-0.527,-1.258,0.0],["O",-0.526,-2.485,0.0],["N",-1.679,-0.466,0.0],["C",-2.966,-1.133,0.0],["C",-1.709,0.944,-0.0],["O",-2.781,1.556,-0.0],["N",-0.481,1.608,0.0],["C",-0.424,3.058,0.0],["H",2.156,-2.706,0.899],["H",3.6,-2.16,-0.0],["H",2.156,-2.706,-0.9],["H",3.803,0.311,-0.0],["H",-3.527,-0.824,-0.888],["H",-2.876,-2.222,0.0],["H",-3.528,-0.824,0.888],["H",-1.421,3.506,-0.0],["H",0.11,3.394,-0.894],["H",0.11,3.394,0.895]],"bonds3d":[[0,1,1],[1,2,1],[2,3,2],[3,4,1],[4,5,2],[5,6,1],[6,7,2],[6,8,1],[8,9,1],[8,10,1],[10,11,2],[10,12,1],[12,13,1],[5,1,1],[12,4,1],[0,14,1],[0,15,1],[0,16,1],[2,17,1],[9,18,1],[9,19,1],[9,20,1],[13,21,1],[13,22,1],[13,23,1]]},
+{"key":"alanine","name":"L-Alanine","group":"Biomolecules","atoms":[[51.96,-10.0,"C",0],[17.32,10.0,"C",0],[17.32,50.0,"N",0],[-17.32,-10.0,"C",0],[-17.32,-50.0,"O",0],[-51.96,10.0,"O",0]],"bonds":[[1,0,1,2],[1,2,1,0],[1,3,1,0],[3,4,2,0],[3,5,1,0]],"xyz":[["C",1.449,0.565,-0.13],["C",0.182,-0.146,0.322],["N",0.124,-1.481,-0.31],["C",-1.066,0.671,-0.029],["O",-1.132,1.875,-0.222],["O",-2.195,-0.078,-0.042],["H",1.451,0.731,-1.214],["H",1.536,1.546,0.35],["H",2.343,-0.013,0.13],["H",0.191,-0.265,1.412],["H",-0.798,-1.877,-0.112],["H",0.807,-2.093,0.133],["H",-2.892,0.565,-0.288]],"bonds3d":[[1,0,1],[1,2,1],[1,3,1],[3,4,2],[3,5,1],[0,6,1],[0,7,1],[0,8,1],[1,9,1],[2,10,1],[2,11,1],[5,12,1]]},
+{"key":"glucose","name":"β-D-Glucose (pyranose)","group":"Biomolecules","atoms":[[86.6,20.0,"O",0],[51.96,40.0,"C",0],[17.32,20.0,"C",0],[17.32,-20.0,"O",0],[-17.32,-40.0,"C",0],[-17.32,-80.0,"O",0],[-51.96,-20.0,"C",0],[-86.6,-40.0,"O",0],[-51.96,20.0,"C",0],[-86.6,40.0,"O",0],[-17.32,40.0,"C",0],[-17.32,80.0,"O",0]],"bonds":[[0,1,1,0],[2,1,1,2],[2,3,1,0],[3,4,1,0],[4,5,1,2],[4,6,1,0],[6,7,1,1],[6,8,1,0],[8,9,1,2],[8,10,1,0],[10,11,1,1],[10,2,1,0]],"xyz":[["O",3.507,-0.378,0.147],["C",2.38,-1.139,-0.293],["C",1.093,-0.502,0.241],["O",1.068,0.87,-0.209],["C",-0.067,1.569,0.283],["O",-0.02,2.902,-0.208],["C",-1.371,0.93,-0.219],["O",-2.521,1.609,0.305],["C",-1.416,-0.533,0.211],["O",-2.562,-1.187,-0.356],["C",-0.149,-1.263,-0.243],["O",-0.169,-2.596,0.271],["H",3.312,0.544,-0.106],["H",2.501,-2.166,0.063],["H",2.396,-1.139,-1.388],["H",1.148,-0.499,1.338],["H",-0.045,1.619,1.379],["H",0.79,3.281,0.175],["H",-1.44,1.0,-1.312],["H",-2.38,2.553,0.084],["H",-1.536,-0.614,1.298],["H",-3.312,-0.582,-0.183],["H",-0.148,-1.337,-1.337],["H",-1.06,-2.941,0.059]],"bonds3d":[[0,1,1],[2,1,1],[2,3,1],[3,4,1],[4,5,1],[4,6,1],[6,7,1],[6,8,1],[8,9,1],[8,10,1],[10,11,1],[10,2,1],[0,12,1],[1,13,1],[1,14,1],[2,15,1],[4,16,1],[5,17,1],[6,18,1],[7,19,1],[8,20,1],[9,21,1],[10,22,1],[11,23,1]]},
+{"key":"testosterone","name":"Testosterone","group":"Biomolecules","atoms":[[77.33,-74.58,"C",0],[73.15,-34.8,"C",0],[38.51,-54.8,"C",0],[3.86,-34.8,"C",0],[3.86,5.2,"C",0],[38.51,25.2,"C",0],[73.15,5.2,"C",0],[111.19,17.56,"C",0],[134.7,-14.8,"C",0],[111.19,-47.16,"C",0],[123.55,-85.2,"O",0],[38.51,65.2,"C",0],[3.86,85.2,"C",0],[-30.78,65.2,"C",0],[-65.42,85.2,"C",0],[-100.06,65.2,"C",0],[-134.7,85.2,"O",0],[-100.06,25.2,"C",0],[-65.42,5.2,"C",0],[-30.78,25.2,"C",0],[-33.66,1.76,"C",0],[-15.0,-9.01,"H",0],[55.48,38.0,"H",0],[77.93,25.91,"H",0]],"bonds":[[1,0,1,1],[1,2,1,0],[2,3,1,0],[3,4,1,0],[4,5,1,0],[5,6,1,0],[6,7,1,0],[7,8,1,0],[8,9,1,0],[9,10,1,1],[5,11,1,0],[11,12,1,0],[12,13,1,0],[13,14,2,0],[14,15,1,0],[15,16,2,0],[15,17,1,0],[17,18,1,0],[18,19,1,0],[19,20,1,1],[6,1,1,0],[9,1,1,0],[19,4,1,0],[19,13,1,0],[4,21,1,2],[5,22,1,1],[6,23,1,2]],"xyz":[["C",2.084,1.898,1.345],["C",1.931,1.574,-0.163],["C",0.681,2.271,-0.713],["C",-0.608,1.654,-0.14],["C",-0.685,0.111,-0.304],["C",0.62,-0.594,0.185],["C",1.823,0.072,-0.491],["C",3.225,-0.457,-0.203],["C",4.153,0.701,-0.613],["C",3.235,1.902,-0.916],["O",3.816,3.124,-0.506],["C",0.56,-2.093,-0.132],["C",-0.655,-2.745,0.515],["C",-1.943,-2.056,0.128],["C",-2.977,-2.788,-0.322],["C",-4.3,-2.184,-0.6],["O",-5.205,-2.887,-1.044],["C",-4.506,-0.737,-0.24],["C",-3.222,0.052,-0.453],["C",-1.992,-0.532,0.304],["C",-2.14,-0.225,1.811],["H",-0.73,-0.066,-1.391],["H",0.713,-0.488,1.271],["H",1.676,-0.036,-1.579],["H",1.245,1.533,1.943],["H",2.139,2.981,1.503],["H",2.992,1.464,1.776],["H",0.651,2.184,-1.807],["H",0.706,3.345,-0.49],["H",-0.694,1.929,0.916],["H",-1.455,2.126,-0.65],["H",3.355,-0.693,0.859],["H",3.447,-1.364,-0.774],["H",4.733,0.439,-1.504],["H",4.874,0.923,0.182],["H",3.053,1.96,-1.997],["H",4.669,3.211,-0.965],["H",1.464,-2.594,0.235],["H",0.529,-2.249,-1.218],["H",-0.55,-2.714,1.607],["H",-0.674,-3.806,0.238],["H",-2.925,-3.864,-0.454],["H",-4.851,-0.678,0.797],["H",-5.291,-0.326,-0.885],["H",-3.012,0.069,-1.532],["H",-3.401,1.092,-0.156],["H",-1.242,-0.489,2.379],["H",-2.971,-0.786,2.255],["H",-2.342,0.836,1.99]],"bonds3d":[[1,0,1],[1,2,1],[2,3,1],[3,4,1],[4,5,1],[5,6,1],[6,7,1],[7,8,1],[8,9,1],[9,10,1],[5,11,1],[11,12,1],[12,13,1],[13,14,2],[14,15,1],[15,16,2],[15,17,1],[17,18,1],[18,19,1],[19,20,1],[6,1,1],[9,1,1],[19,4,1],[19,13,1],[4,21,1],[5,22,1],[6,23,1],[0,24,1],[0,25,1],[0,26,1],[2,27,1],[2,28,1],[3,29,1],[3,30,1],[7,31,1],[7,32,1],[8,33,1],[8,34,1],[9,35,1],[10,36,1],[11,37,1],[11,38,1],[12,39,1],[12,40,1],[14,41,1],[17,42,1],[17,43,1],[18,44,1],[18,45,1],[20,46,1],[20,47,1],[20,48,1]]},
+{"key":"serotonin","name":"Serotonin","group":"Biomolecules","atoms":[[-102.91,-78.38,"N",0],[-90.55,-40.34,"C",0],[-51.42,-32.02,"C",0],[-39.06,6.02,"C",0],[-62.57,38.38,"C",0],[-39.06,70.74,"N",0],[-1.02,58.38,"C",0],[33.62,78.38,"C",0],[68.27,58.38,"C",0],[68.27,18.38,"C",0],[102.91,-1.62,"O",0],[33.62,-1.62,"C",0],[-1.02,18.38,"C",0]],"bonds":[[0,1,1,0],[1,2,1,0],[2,3,1,0],[3,4,2,0],[4,5,1,0],[5,6,1,0],[6,7,1,0],[7,8,2,0],[8,9,1,0],[9,10,1,0],[9,11,2,0],[11,12,1,0],[12,3,1,0],[12,6,2,0]],"xyz":[["N",-2.538,3.114,-0.285],["C",-1.93,1.815,-0.577],["C",-1.646,1.024,0.705],["C",-1.002,-0.298,0.421],["C",-1.651,-1.51,0.288],["N",-0.716,-2.475,0.029],["C",0.542,-1.919,-0.014],["C",1.784,-2.521,-0.249],["C",2.914,-1.699,-0.232],["C",2.794,-0.337,0.013],["O",3.941,0.405,0.018],["C",1.552,0.257,0.246],["C",0.396,-0.553,0.232],["H",-2.695,3.612,-1.161],["H",-1.887,3.684,0.253],["H",-2.608,1.246,-1.224],["H",-1.004,1.974,-1.141],["H",-0.995,1.607,1.369],["H",-2.582,0.862,1.255],["H",-2.7,-1.766,0.358],["H",-0.913,-3.456,-0.112],["H",1.875,-3.585,-0.439],["H",3.896,-2.129,-0.409],["H",3.71,1.326,0.22],["H",1.462,1.32,0.437]],"bonds3d":[[0,1,1],[1,2,1],[2,3,1],[3,4,2],[4,5,1],[5,6,1],[6,7,1],[7,8,2],[8,9,1],[9,10,1],[9,11,2],[11,12,1],[12,3,1],[12,6,2],[0,13,1],[0,14,1],[1,15,1],[1,16,1],[2,17,1],[2,18,1],[4,19,1],[5,20,1],[7,21,1],[8,22,1],[10,23,1],[11,24,1]]},
+{"key":"mescaline","name":"Mescaline","group":"Psychedelics","atoms":[[-51.96,90.0,"C",0],[-17.32,70.0,"O",0],[-17.32,30.0,"C",0],[17.32,10.0,"C",0],[17.32,-30.0,"C",0],[51.96,-50.0,"C",0],[86.6,-30.0,"C",0],[121.24,-50.0,"N",0],[-17.32,-50.0,"C",0],[-51.96,-30.0,"C",0],[-86.6,-50.0,"O",0],[-86.6,-90.0,"C",0],[-51.96,10.0,"C",0],[-86.6,30.0,"O",0],[-121.24,10.0,"C",0]],"bonds":[[0,1,1,0],[1,2,1,0],[2,3,1,0],[3,4,2,0],[4,5,1,0],[5,6,1,0],[6,7,1,0],[4,8,1,0],[8,9,2,0],[9,10,1,0],[10,11,1,0],[9,12,1,0],[12,13,1,0],[13,14,1,0],[12,2,2,0]],"xyz":[["C",0.085,-3.803,0.126],["O",-0.966,-2.848,0.162],["C",-0.623,-1.526,0.039],["C",0.659,-1.059,-0.258],["C",0.913,0.319,-0.364],["C",2.311,0.81,-0.664],["C",3.14,0.971,0.615],["N",4.489,1.444,0.312],["C",-0.131,1.235,-0.159],["C",-1.421,0.789,0.138],["O",-2.502,1.605,0.353],["C",-2.266,3.004,0.412],["C",-1.659,-0.594,0.216],["O",-2.92,-1.042,0.549],["C",-3.681,-1.261,-0.637],["H",0.559,-3.827,-0.861],["H",-0.352,-4.789,0.308],["H",0.821,-3.615,0.915],["H",1.485,-1.746,-0.414],["H",2.253,1.765,-1.202],["H",2.802,0.108,-1.351],["H",2.656,1.678,1.298],["H",3.214,0.011,1.14],["H",4.442,2.372,-0.108],["H",5.009,1.554,1.182],["H",0.09,2.294,-0.239],["H",-1.934,3.388,-0.558],["H",-3.215,3.493,0.655],["H",-1.551,3.253,1.203],["H",-3.809,-0.335,-1.207],["H",-4.673,-1.612,-0.337],["H",-3.227,-2.034,-1.267]],"bonds3d":[[0,1,1],[1,2,1],[2,3,1],[3,4,2],[4,5,1],[5,6,1],[6,7,1],[4,8,1],[8,9,2],[9,10,1],[10,11,1],[9,12,1],[12,13,1],[13,14,1],[12,2,2],[0,15,1],[0,16,1],[0,17,1],[3,18,1],[5,19,1],[5,20,1],[6,21,1],[6,22,1],[7,23,1],[7,24,1],[8,25,1],[11,26,1],[11,27,1],[11,28,1],[14,29,1],[14,30,1],[14,31,1]]},
+{"key":"dmt","name":"DMT","group":"Psychedelics","atoms":[[-126.68,7.27,"C",0],[-92.04,-12.73,"N",0],[-92.04,-52.73,"C",0],[-57.4,7.27,"C",0],[-22.76,-12.73,"C",0],[11.89,7.27,"C",0],[16.07,47.05,"C",0],[55.19,55.36,"N",0],[75.19,20.72,"C",0],[114.32,12.41,"C",0],[126.68,-25.64,"C",0],[99.91,-55.36,"C",0],[60.79,-47.05,"C",0],[48.43,-9.0,"C",0]],"bonds":[[0,1,1,0],[1,2,1,0],[1,3,1,0],[3,4,1,0],[4,5,1,0],[5,6,2,0],[6,7,1,0],[7,8,1,0],[8,9,2,0],[9,10,1,0],[10,11,2,0],[11,12,1,0],[12,13,2,0],[13,5,1,0],[13,8,1,0]],"xyz":[["C",-3.924,-0.45,-0.011],["N",-2.996,0.526,-0.574],["C",-3.046,1.786,0.162],["C",-1.625,-0.002,-0.703],["C",-0.896,-0.394,0.596],["C",0.489,-0.905,0.333],["C",0.869,-2.23,0.238],["N",2.214,-2.274,-0.009],["C",2.729,-1.001,-0.079],["C",4.041,-0.57,-0.311],["C",4.276,0.808,-0.328],["C",3.24,1.715,-0.121],["C",1.934,1.266,0.11],["C",1.67,-0.119,0.133],["H",-3.896,-1.386,-0.579],["H",-4.953,-0.076,-0.076],["H",-3.714,-0.675,1.041],["H",-4.05,2.22,0.101],["H",-2.795,1.667,1.221],["H",-2.362,2.52,-0.277],["H",-1.025,0.741,-1.245],["H",-1.656,-0.873,-1.372],["H",-1.461,-1.168,1.129],["H",-0.828,0.467,1.273],["H",0.295,-3.143,0.325],["H",2.758,-3.118,-0.126],["H",4.85,-1.274,-0.474],["H",5.284,1.176,-0.507],["H",3.444,2.783,-0.14],["H",1.134,1.983,0.269]],"bonds3d":[[0,1,1],[1,2,1],[1,3,1],[3,4,1],[4,5,1],[5,6,2],[6,7,1],[7,8,1],[8,9,2],[9,10,1],[10,11,2],[11,12,1],[12,13,2],[13,5,1],[13,8,1],[0,14,1],[0,15,1],[0,16,1],[2,17,1],[2,18,1],[2,19,1],[3,20,1],[3,21,1],[4,22,1],[4,23,1],[6,24,1],[7,25,1],[9,26,1],[10,27,1],[11,28,1],[12,29,1]]},
+{"key":"psilocin","name":"Psilocin","group":"Psychedelics","atoms":[[-115.4,64.79,"C",0],[-88.63,35.07,"N",0],[-100.99,-2.98,"C",0],[-49.5,43.38,"C",0],[-22.74,13.66,"C",0],[16.39,21.97,"C",0],[32.66,58.52,"C",0],[72.44,54.33,"N",0],[80.75,15.21,"C",0],[115.4,-4.79,"C",0],[115.4,-44.79,"C",0],[80.75,-64.79,"C",0],[46.11,-44.79,"C",0],[11.47,-64.79,"O",0],[46.11,-4.79,"C",0]],"bonds":[[0,1,1,0],[1,2,1,0],[1,3,1,0],[3,4,1,0],[4,5,1,0],[5,6,2,0],[6,7,1,0],[7,8,1,0],[8,9,2,0],[9,10,1,0],[10,11,2,0],[11,12,1,0],[12,13,1,0],[12,14,2,0],[14,5,1,0],[14,8,1,0]],"xyz":[["C",-3.592,-1.37,-0.589],["N",-2.915,-0.196,-0.032],["C",-3.667,0.302,1.124],["C",-1.527,-0.499,0.366],["C",-0.608,-0.792,-0.834],["C",0.842,-0.773,-0.457],["C",1.612,-1.898,-0.23],["N",2.881,-1.499,0.082],["C",2.965,-0.128,0.069],["C",4.069,0.697,0.329],["C",3.888,2.079,0.248],["C",2.647,2.616,-0.078],["C",1.558,1.778,-0.333],["O",0.376,2.419,-0.64],["C",1.699,0.37,-0.265],["H",-3.605,-2.212,0.113],["H",-3.115,-1.699,-1.518],["H",-4.628,-1.128,-0.852],["H",-4.69,0.569,0.832],["H",-3.719,-0.436,1.932],["H",-3.208,1.216,1.517],["H",-1.124,0.369,0.903],["H",-1.494,-1.339,1.074],["H",-0.78,-0.069,-1.64],["H",-0.853,-1.775,-1.256],["H",1.362,-2.95,-0.27],["H",3.652,-2.117,0.29],["H",5.038,0.281,0.584],["H",4.725,2.744,0.444],["H",2.519,3.693,-0.136],["H",-0.308,1.746,-0.775]],"bonds3d":[[0,1,1],[1,2,1],[1,3,1],[3,4,1],[4,5,1],[5,6,2],[6,7,1],[7,8,1],[8,9,2],[9,10,1],[10,11,2],[11,12,1],[12,13,1],[12,14,2],[14,5,1],[14,8,1],[0,15,1],[0,16,1],[0,17,1],[2,18,1],[2,19,1],[2,20,1],[3,21,1],[3,22,1],[4,23,1],[4,24,1],[6,25,1],[7,26,1],[9,27,1],[10,28,1],[11,29,1],[13,30,1]]},
+{"key":"psilocybin","name":"Psilocybin","group":"Psychedelics","atoms":[[-122.47,-71.83,"C",0],[-83.34,-63.52,"N",0],[-56.58,-93.24,"C",0],[-70.98,-25.48,"C",0],[-31.86,-17.16,"C",0],[-19.5,20.88,"C",0],[-43.01,53.24,"C",0],[-19.5,85.6,"N",0],[18.55,73.24,"C",0],[53.19,93.24,"C",0],[87.83,73.24,"C",0],[87.83,33.24,"C",0],[53.19,13.24,"C",0],[53.19,-26.76,"O",0],[87.83,-46.76,"P",0],[67.83,-81.4,"O",0],[107.83,-12.12,"O",0],[122.47,-66.76,"O",0],[18.55,33.24,"C",0]],"bonds":[[0,1,1,0],[1,2,1,0],[1,3,1,0],[3,4,1,0],[4,5,1,0],[5,6,2,0],[6,7,1,0],[7,8,1,0],[8,9,2,0],[9,10,1,0],[10,11,2,0],[11,12,1,0],[12,13,1,0],[13,14,1,0],[14,15,2,0],[14,16,1,0],[14,17,1,0],[12,18,2,0],[18,5,1,0],[18,8,1,0]],"xyz":[["C",-2.522,2.563,0.933],["N",-1.452,2.177,0.0],["C",-1.569,2.999,-1.221],["C",-1.573,0.744,-0.382],["C",-1.435,-0.241,0.798],["C",-0.846,-1.55,0.367],["C",-1.531,-2.697,0.018],["N",-0.616,-3.647,-0.354],["C",0.661,-3.145,-0.258],["C",1.894,-3.743,-0.547],["C",3.052,-2.979,-0.351],["C",2.981,-1.67,0.121],["C",1.739,-1.095,0.397],["O",1.67,0.173,0.909],["P",2.021,1.441,-0.003],["O",1.771,1.392,-1.471],["O",1.214,2.626,0.717],["O",3.505,1.849,0.434],["C",0.552,-1.835,0.208],["H",-2.425,2.028,1.884],["H",-2.45,3.629,1.175],["H",-3.519,2.368,0.523],["H",-2.535,2.864,-1.721],["H",-1.451,4.061,-0.976],["H",-0.772,2.75,-1.93],["H",-0.791,0.53,-1.12],["H",-2.53,0.557,-0.89],["H",-0.801,0.185,1.584],["H",-2.417,-0.405,1.257],["H",-2.591,-2.915,-0.008],["H",-0.841,-4.581,-0.666],["H",1.959,-4.763,-0.913],["H",4.023,-3.418,-0.568],["H",3.895,-1.103,0.277],["H",0.256,2.558,0.476],["H",3.473,2.292,1.301]],"bonds3d":[[0,1,1],[1,2,1],[1,3,1],[3,4,1],[4,5,1],[5,6,2],[6,7,1],[7,8,1],[8,9,2],[9,10,1],[10,11,2],[11,12,1],[12,13,1],[13,14,1],[14,15,2],[14,16,1],[14,17,1],[12,18,2],[18,5,1],[18,8,1],[0,19,1],[0,20,1],[0,21,1],[2,22,1],[2,23,1],[2,24,1],[3,25,1],[3,26,1],[4,27,1],[4,28,1],[6,29,1],[7,30,1],[9,31,1],[10,32,1],[11,33,1],[16,34,1],[17,35,1]]},
+{"key":"lsd","name":"LSD","group":"Psychedelics","atoms":[[-133.49,-110.0,"C",0],[-133.49,-70.0,"C",0],[-98.84,-50.0,"N",0],[-64.2,-70.0,"C",0],[-64.2,-110.0,"C",0],[-98.84,-10.0,"C",0],[-133.49,10.0,"O",0],[-64.2,10.0,"C",0],[-64.2,50.0,"C",0],[-29.56,70.0,"N",0],[-29.56,110.0,"C",0],[5.08,50.0,"C",0],[39.72,70.0,"C",0],[74.36,50.0,"C",0],[113.49,58.32,"C",0],[133.49,23.68,"N",0],[106.72,-6.05,"C",0],[110.9,-45.83,"C",0],[78.54,-69.34,"C",0],[42.0,-53.07,"C",0],[37.82,-13.29,"C",0],[5.08,10.0,"C",0],[-29.56,-10.0,"C",0],[70.18,10.22,"C",0],[5.08,90.0,"H",0]],"bonds":[[0,1,1,0],[1,2,1,0],[2,3,1,0],[3,4,1,0],[2,5,1,0],[5,6,2,0],[7,5,1,2],[7,8,1,0],[8,9,1,0],[9,10,1,0],[9,11,1,0],[11,12,1,0],[12,13,1,0],[13,14,2,0],[14,15,1,0],[15,16,1,0],[16,17,2,0],[17,18,1,0],[18,19,2,0],[19,20,1,0],[20,21,1,0],[21,22,2,0],[20,23,2,0],[22,7,1,0],[21,11,1,0],[23,13,1,0],[23,16,1,0],[11,24,1,2]],"xyz":[["C",-5.401,1.938,-0.201],["C",-4.03,2.441,-0.628],["N",-2.944,1.731,0.056],["C",-2.514,2.269,1.353],["C",-1.721,3.563,1.221],["C",-2.536,0.51,-0.497],["O",-3.032,0.101,-1.553],["C",-1.449,-0.312,0.222],["C",-1.485,-1.771,-0.28],["N",-0.385,-2.563,0.313],["C",-0.567,-3.976,-0.034],["C",0.937,-2.047,-0.159],["C",2.098,-2.671,0.707],["C",3.4,-2.012,0.402],["C",4.712,-2.398,0.549],["N",5.502,-1.361,0.1],["C",4.719,-0.313,-0.334],["C",5.033,0.938,-0.867],["C",3.955,1.771,-1.21],["C",2.624,1.371,-1.025],["C",2.326,0.115,-0.483],["C",0.998,-0.487,-0.217],["C",-0.085,0.286,-0.015],["C",3.406,-0.712,-0.148],["H",1.086,-2.374,-1.201],["H",-5.558,2.083,0.873],["H",-6.187,2.479,-0.736],["H",-5.517,0.87,-0.413],["H",-3.947,3.514,-0.431],["H",-3.922,2.312,-1.711],["H",-3.409,2.441,1.961],["H",-1.904,1.552,1.9],["H",-1.357,3.883,2.203],["H",-2.333,4.374,0.816],["H",-0.858,3.437,0.561],["H",-1.666,-0.333,1.295],["H",-1.438,-1.821,-1.377],["H",-2.452,-2.202,0.014],["H",-0.493,-4.151,-1.113],["H",-1.548,-4.33,0.302],["H",0.167,-4.61,0.473],["H",1.878,-2.54,1.774],["H",2.187,-3.745,0.511],["H",5.158,-3.306,0.931],["H",6.513,-1.364,0.09],["H",6.059,1.257,-1.017],["H",4.159,2.751,-1.636],["H",1.826,2.046,-1.322],["H",-0.005,1.366,-0.018]],"bonds3d":[[0,1,1],[1,2,1],[2,3,1],[3,4,1],[2,5,1],[5,6,2],[7,5,1],[7,8,1],[8,9,1],[9,10,1],[9,11,1],[11,12,1],[12,13,1],[13,14,2],[14,15,1],[15,16,1],[16,17,2],[17,18,1],[18,19,2],[19,20,1],[20,21,1],[21,22,2],[20,23,2],[22,7,1],[21,11,1],[23,13,1],[23,16,1],[11,24,1],[0,25,1],[0,26,1],[0,27,1],[1,28,1],[1,29,1],[3,30,1],[3,31,1],[4,32,1],[4,33,1],[4,34,1],[7,35,1],[8,36,1],[8,37,1],[10,38,1],[10,39,1],[10,40,1],[12,41,1],[12,42,1],[14,43,1],[15,44,1],[17,45,1],[18,46,1],[19,47,1],[22,48,1]]}];
 
 /* ============================================================
    RENDERING
@@ -1000,22 +1096,47 @@ function paintModel(out32, R, bg32, zMid, zHalf) {
 function stereoSeparation(z, E, mu) { return Math.round((1 - mu * z) * E / (2 - mu * z)); }
 
 function stereogram(out32, R, o) {
-  /* o: { E, mu, crossed, zMid, zHalf, zFloor, tex(Uint32Array, size texW*texH, powers of two), texW, texH, ox, oy, dot, dotY } */
+  /* o: { E, mu, crossed, zMid, zHalf, zFloor, fade (0..1, optional),
+          dots:   tex (Uint32Array texW x texH, powers of two), texW, texH, ox, oy, dot, dotY
+          picture: tile (Uint32Array tileW x tileH, tileW = the background separation), tileW, tileH } */
   const W = R.W, H = R.H, zb = R.z;
   const E = o.E, mu = o.mu, crossed = !!o.crossed;
   const S = stereogram;
-  if (!S._same || S._same.length !== W) { S._same = new Int32Array(W); S._zr = new Float32Array(W); S._hid = new Uint8Array(W); }
+  if (!S._same || S._same.length !== W) {
+    S._same = new Int32Array(W); S._zr = new Float32Array(W); S._hid = new Uint8Array(W);
+    S._root = new Int32Array(W); S._best = new Int32Array(W); S._bestD = new Int32Array(W);
+    S._clean = new Uint32Array(W); S._flat = new Uint8Array(W); S._done = new Uint8Array(W);
+  }
   if (!S._lut || S._E !== E || S._mu !== mu) {
     S._lut = new Int32Array(1025); S._E = E; S._mu = mu;
     for (let i = 0; i <= 1024; i++) S._lut[i] = stereoSeparation(i / 1024, E, mu);
   }
-  const same = S._same, zr = S._zr, hid = S._hid, lut = S._lut;
+  const same = S._same, zr = S._zr, hid = S._hid, lut = S._lut, root = S._root, best = S._best, bestD = S._bestD;
+  const clean = S._clean, flat = S._flat, done = S._done;
   const tex = o.tex, texW = o.texW, tmx = o.texW - 1, tmy = o.texH - 1, dsx = o.dot, dsy = o.dotY, ox = o.ox, oy = o.oy;
+  const tile = o.tile || null, tw = o.tileW, th = o.tileH;
   const zScale = (1 - o.zFloor) / (2 * o.zHalf), zBase = o.zFloor + (o.zHalf - o.zMid) * zScale;
   const bgSep = lut[crossed ? 1024 : 0];
   /* A point is hidden from one eye when a nearer surface cuts its line of sight.
      Lines of sight rise by about this much depth per pixel sideways. */
   const slope = 2 * (2 - mu * 0.5) / (mu * E);
+  /* The undisturbed pattern repeats every bgSep pixels, anchored on the centre column. Every group of
+     linked pixels starts from the undisturbed colour at its member nearest the centre, so the pattern's
+     distortion spreads evenly to both sides instead of piling up on one. */
+  const cx = W >> 1, base = cx - (bgSep >> 1);
+  if (!S._strip || S._strip.length < bgSep) S._strip = new Uint32Array(bgSep + 8);
+  const strip = S._strip, m0 = ((-base) % bgSep + bgSep) % bgSep;
+  const txo = tile ? ((tw >> 1) - cx % tw + tw) % tw : 0;      // puts the middle of the picture on the centre column
+  /* Echo fade. A plain stereogram copies the molecule's imprint into every strip out to both edges.
+     With keep < 1, each copy between two flat-background pixels is mixed back toward the undisturbed
+     pattern, so the echoes die away with distance. Copies that encode the molecule itself stay exact. */
+  const keep = 1 - Math.max(0, Math.min(1, o.fade || 0)), fading = keep < 1;
+  function mix(c, t) {                            // keep of c, the rest of t, per channel
+    if (c === t) return c;
+    const u = 1 - keep;
+    return (0xff000000 | (((c & 255) * keep + (t & 255) * u + 0.5) | 0) | (((((c >> 8) & 255) * keep + ((t >> 8) & 255) * u + 0.5) | 0) << 8) |
+      (((((c >> 16) & 255) * keep + ((t >> 16) & 255) * u + 0.5) | 0) << 16)) >>> 0;
+  }
 
   for (let y = 0; y < H; y++) {
     const row = y * W;
@@ -1026,20 +1147,19 @@ function stereogram(out32, R, o) {
       if (zz !== Z_EMPTY) { z = zBase + zz * zScale; z = z < 0 ? 0 : z > 1 ? 1 : z; any = true; }
       zr[x] = crossed ? 1 - z : z;
     }
-    const trow = ((((y / dsy) | 0) + oy) & tmy) * texW;
-    if (!any) {                                   // flat row: a simple repeating strip
-      for (let x = W - 1; x >= 0; x--) {
-        out32[row + x] = x + bgSep < W ? out32[row + x + bgSep] : tex[trow + ((((x / dsx) | 0) + ox) & tmx)];
-      }
-      continue;
-    }
+    const trow = tile ? (y % th) * tw : ((((y / dsy) | 0) + oy) & tmy) * texW;
+    /* the undisturbed pattern for this row: one strip, repeated */
+    if (tile) for (let m = 0; m < bgSep; m++) strip[m] = tile[trow + (base + m + txo) % tw];
+    else for (let m = 0; m < bgSep; m++) strip[m] = tex[trow + (((((base + m) / dsx) | 0) + ox) & tmx)];
+    for (let x = 0, m = m0; x < W; x++) { clean[x] = strip[m]; if (++m === bgSep) m = 0; }
+    if (!any) { out32.set(clean, row); continue; }
     {                                             // hidden-surface pass, one sweep from each side
       let m = -1e9;
       for (let x = 0; x < W; x++) { const v = zr[x] + slope * x; hid[x] = m >= v ? 1 : 0; if (v > m) m = v; }
       m = -1e9;
       for (let x = W - 1; x >= 0; x--) { const v = zr[x] - slope * x; if (m >= v) hid[x] = 1; if (v > m) m = v; }
     }
-    for (let x = 0; x < W; x++) same[x] = x;
+    for (let x = 0; x < W; x++) { same[x] = x; flat[x] = 0; done[x] = 0; }
     for (let x = 0; x < W; x++) {
       if (hid[x]) continue;
       const s = lut[(zr[x] * 1024) | 0];
@@ -1051,12 +1171,91 @@ function stereogram(out32, R, o) {
         l = same[left];
       }
       same[left] = right;
+      flat[left] = fading && right - left === bgSep ? 1 : 0;       // a flat-background link: allowed to fade
     }
-    for (let x = W - 1; x >= 0; x--) {
-      out32[row + x] = same[x] === x ? tex[trow + ((((x / dsx) | 0) + ox) & tmx)] : out32[row + same[x]];
+    for (let x = W - 1; x >= 0; x--) {            // links always point right, so this resolves each group's root
+      const sx = same[x];
+      if (sx === x) { root[x] = x; bestD[x] = 1 << 30; } else root[x] = root[sx];
+    }
+    for (let x = 0; x < W; x++) {
+      const r = root[x], d = x > cx ? x - cx : cx - x;
+      if (d < bestD[r]) { bestD[r] = d; best[r] = x; }
+    }
+    for (let x = 0; x < W; x++) {                 // from each group's anchor rightward along its chain to the root
+      if (root[x] !== x) continue;
+      let q = best[x], c = clean[q];
+      out32[row + q] = c; done[q] = 1;
+      while (same[q] !== q) {
+        const p = same[q];
+        c = flat[q] ? mix(c, clean[p]) : c;
+        out32[row + p] = c; done[p] = 1; q = p;
+      }
+    }
+    for (let x = W - 1; x >= 0; x--) {            // everything else hangs off a pixel to its right
+      if (done[x]) continue;
+      const c = out32[row + same[x]];
+      out32[row + x] = flat[x] ? mix(c, clean[x]) : c;
     }
   }
   return bgSep;
+}
+
+/* Cut an image's colours down to at most maxColours (median cut on a 15-bit histogram).
+   pix: Uint32Array of ABGR pixels. Returns { palette: [[r,g,b]...], index: Uint32Array }. */
+function quantizeColours(pix, maxColours) {
+  const N = 32768, count = new Uint32Array(N), sr = new Float64Array(N), sg = new Float64Array(N), sb = new Float64Array(N);
+  for (let i = 0; i < pix.length; i++) {
+    const p = pix[i], r = p & 255, g = (p >> 8) & 255, b = (p >> 16) & 255, k = ((r >> 3) << 10) | ((g >> 3) << 5) | (b >> 3);
+    count[k]++; sr[k] += r; sg[k] += g; sb[k] += b;
+  }
+  const bins = [];
+  for (let k = 0; k < N; k++) if (count[k]) bins.push(k);
+  const chan = [function (k) { return k >> 10; }, function (k) { return (k >> 5) & 31; }, function (k) { return k & 31; }];
+  function measure(list) {
+    const lo = [31, 31, 31], hi = [0, 0, 0]; let n = 0;
+    list.forEach(function (k) { n += count[k]; for (let c = 0; c < 3; c++) { const v = chan[c](k); if (v < lo[c]) lo[c] = v; if (v > hi[c]) hi[c] = v; } });
+    let axis = 0;
+    for (let c = 1; c < 3; c++) if (hi[c] - lo[c] > hi[axis] - lo[axis]) axis = c;
+    return { list: list, n: n, axis: axis, range: hi[axis] - lo[axis] };
+  }
+  let boxes = [measure(bins)];
+  while (boxes.length < maxColours) {
+    let pick = -1, score = 0;
+    boxes.forEach(function (bx, i) { const sc = bx.list.length > 1 ? (bx.range + 1) * Math.sqrt(bx.n) : 0; if (sc > score) { score = sc; pick = i; } });
+    if (pick < 0) break;
+    const bx = boxes[pick], f = chan[bx.axis];
+    bx.list.sort(function (p, q) { return f(p) - f(q); });
+    let acc = 0, cut = 1;
+    for (let i = 0; i < bx.list.length - 1; i++) { acc += count[bx.list[i]]; cut = i + 1; if (acc >= bx.n / 2) break; }
+    boxes.splice(pick, 1, measure(bx.list.slice(0, cut)), measure(bx.list.slice(cut)));
+  }
+  const lut = new Int16Array(N), palette = [];
+  boxes.forEach(function (bx, i) {
+    let r = 0, g = 0, b = 0;
+    bx.list.forEach(function (k) { r += sr[k]; g += sg[k]; b += sb[k]; lut[k] = i; });
+    palette.push([Math.round(r / bx.n), Math.round(g / bx.n), Math.round(b / bx.n)]);
+  });
+  const index = new Uint32Array(pix.length);
+  for (let i = 0; i < pix.length; i++) { const p = pix[i]; index[i] = lut[(((p & 255) >> 3) << 10) | ((((p >> 8) & 255) >> 3) << 5) | (((p >> 16) & 255) >> 3)]; }
+  return { palette: palette, index: index };
+}
+
+/* Maps ABGR pixels to the nearest entry of a palette ([[r,g,b]...]); answers are cached per 15-bit colour. */
+function paletteMapper(palette) {
+  const lut = new Int16Array(32768).fill(-1), n = palette.length;
+  return function (p) {
+    const r = p & 255, g = (p >> 8) & 255, b = (p >> 16) & 255, k = ((r >> 3) << 10) | ((g >> 3) << 5) | (b >> 3);
+    let i = lut[k];
+    if (i < 0) {
+      let bd = 1e9;
+      for (let j = 0; j < n; j++) {
+        const c = palette[j], d = (c[0] - r) * (c[0] - r) + (c[1] - g) * (c[1] - g) + (c[2] - b) * (c[2] - b);
+        if (d < bd) { bd = d; i = j; }
+      }
+      lut[k] = i;
+    }
+    return i;
+  };
 }
 
 /* A tileable field of random dots in the given colours (Uint32 ABGR). */
@@ -1067,14 +1266,13 @@ function makeDotTexture(size, colours, seed) {
 }
 
 if (typeof module !== 'undefined' && module.exports) {
-  module.exports = { makeRaster, rasterize, paintModel, stereogram, stereoSeparation, makeDotTexture, matMul, rotX, rotY, matApply, orthonormalize, modelExtents, Z_EMPTY };
+  module.exports = { makeRaster, rasterize, paintModel, stereogram, stereoSeparation, quantizeColours, paletteMapper, makeDotTexture, matMul, rotX, rotY, matApply, orthonormalize, modelExtents, Z_EMPTY };
 }
 
 /* ============================================================
    GIF WRITER
    Animated GIF89a from frames of palette indices. LZW encoded here,
-   no dependencies. Frames are full images (random dots do not
-   benefit from frame differencing).
+   no dependencies. A frame may be limited to the band of rows that changed.
    ============================================================ */
 'use strict';
 
@@ -1130,10 +1328,13 @@ function createGif(width, height, palette) {
   head.push(0x21, 0xFF, 0x0B, 0x4E, 0x45, 0x54, 0x53, 0x43, 0x41, 0x50, 0x45, 0x32, 0x2E, 0x30, 0x03, 0x01, 0x00, 0x00, 0x00);   // loop forever
   push(head);
 
-  api.addFrame = function (indices, delayCs) {
+  /* y0..y1 (inclusive) limits the frame to a band of rows; rows outside it keep the previous frame. */
+  api.addFrame = function (indices, delayCs, y0, y1) {
+    if (y0 === undefined) { y0 = 0; y1 = height - 1; }
+    const h = y1 - y0 + 1;
     push([0x21, 0xF9, 0x04, 0x04, delayCs & 255, delayCs >> 8, 0, 0,
-      0x2C, 0, 0, 0, 0, width & 255, width >> 8, height & 255, height >> 8, 0, minCode]);
-    const len = lzwEncode(indices, minCode, scratch);
+      0x2C, 0, 0, y0 & 255, y0 >> 8, width & 255, width >> 8, h & 255, h >> 8, 0, minCode]);
+    const len = lzwEncode(indices.subarray(y0 * width, (y1 + 1) * width), minCode, scratch);
     const blocks = new Uint8Array(len + Math.ceil(len / 255) + 1);
     let o = 0;
     for (let i = 0; i < len; i += 255) {
@@ -1290,38 +1491,24 @@ const Ops = {
   },
 };
 
-/* ---------- ready-made examples, built with the same operations ---------- */
-const EXAMPLES = {
-  cyclohexane: { name: 'Cyclohexane', build: function (m) { Ops.addRing(m, 6, false, null, { x: 0, y: 0 }); } },
-  benzene: { name: 'Benzene', build: function (m) { Ops.addRing(m, 6, true, null, { x: 0, y: 0 }); } },
-  banana: { name: 'Isopentyl acetate', build: function (m) {
-    const c0 = Ops.addAtom(m, 0, 0, 'C'), c1 = Ops.sprout(m, c0, 'C', 1, 0), o = Ops.sprout(m, c1, 'O', 1, 0);
-    const c3 = Ops.sprout(m, o, 'C', 1, 0), c4 = Ops.sprout(m, c3, 'C', 1, 0), c5 = Ops.sprout(m, c4, 'C', 1, 0);
-    Ops.sprout(m, c5, 'C', 1, 0); Ops.sprout(m, c5, 'C', 1, 0); Ops.sprout(m, c1, 'O', 2, 0);
-  } },
-  aspirin: { name: 'Aspirin', build: function (m) {
-    const r = Ops.addRing(m, 6, true, null, { x: 0, y: 0 });
-    const c = Ops.sprout(m, r[0], 'C', 1, 0); Ops.sprout(m, c, 'O', 2, 0); Ops.sprout(m, c, 'O', 1, 0);
-    const o = Ops.sprout(m, r[1], 'O', 1, 0), ac = Ops.sprout(m, o, 'C', 1, 0);
-    Ops.sprout(m, ac, 'C', 1, 0); Ops.sprout(m, ac, 'O', 2, 0);
-  } },
-  caffeine: { name: 'Caffeine', build: function (m) {
-    const r = Ops.addRing(m, 6, false, null, { x: 0, y: 0 });                 // r[1] = C5, r[2] = C4
-    const f = Ops.addRing(m, 5, false, { type: 'bond', i: Ops.findBond(m, r[1], r[2]) }, null);   // [C5, C4, N9, C8, N7]
-    [r[3], r[5], f[2], f[4]].forEach(function (i) { m.atoms[i].el = 'N'; });
-    Ops.addBond(m, r[1], r[2], 2, 0); Ops.addBond(m, f[2], f[3], 2, 0);
-    Ops.sprout(m, r[0], 'O', 2, 0); Ops.sprout(m, r[4], 'O', 2, 0);
-    Ops.sprout(m, r[5], 'C', 1, 0); Ops.sprout(m, r[3], 'C', 1, 0); Ops.sprout(m, f[4], 'C', 1, 0);
-  } },
-  alanine: { name: 'L-Alanine', build: function (m) {
-    const ca = Ops.addAtom(m, 0, 0, 'C');
-    const n = Ops.addAtom(m, 0, -BL, 'N'); Ops.addBond(m, ca, n, 1, 1);        // wedge: N toward the viewer
-    const c = Ops.addAtom(m, -BL * 0.866, BL * 0.5, 'C'); Ops.addBond(m, ca, c, 1, 0);
-    const me = Ops.addAtom(m, BL * 0.866, BL * 0.5, 'C'); Ops.addBond(m, ca, me, 1, 0);
-    Ops.sprout(m, c, 'O', 2, 0); Ops.sprout(m, c, 'O', 1, 0);
-  } },
-};
-function buildExample(key) { const m = Ops.empty(); EXAMPLES[key].build(m); return Ops.center(m); }
+/* ---------- examples: drawings and reference 3D models from PRESETS (presets.js) ---------- */
+function findPreset(key) { for (let i = 0; i < PRESETS.length; i++) if (PRESETS[i].key === key) return PRESETS[i]; return null; }
+function presetMol(key) {
+  const p = findPreset(key);
+  if (!p) return null;
+  return {
+    atoms: p.atoms.map(function (a) { return { x: a[0], y: a[1], el: a[2], charge: a[3] }; }),
+    bonds: p.bonds.map(function (b) { return { a: b[0], b: b[1], order: b[2], stereo: b[3] }; }),
+    ref: key,                                     // "this is still the untouched example": dropped on the first edit
+  };
+}
+function presetModel(key) {
+  const p = findPreset(key);
+  if (!p) return null;
+  return modelFromCoords(
+    p.xyz.map(function (a) { return { el: a[0], x: a[1], y: a[2], z: a[3] }; }),
+    p.bonds3d.map(function (b) { return { a: b[0], b: b[1], order: b[2] }; }));
+}
 
 /* ============================================================ */
 function createEditor(canvas, opts) {
@@ -1369,7 +1556,7 @@ function createEditor(canvas, opts) {
     }
   }
 
-  function pushUndo() { undoStack.push(Ops.clone(mol)); if (undoStack.length > 200) undoStack.shift(); redoStack = []; }
+  function pushUndo() { undoStack.push(Ops.clone(mol)); if (undoStack.length > 200) undoStack.shift(); redoStack = []; delete mol.ref; }
   function changed(refit) { hover = null; if (refit !== false) fitView(false); draw(); opts.onChange(mol); }
 
   /* ---------- actions ---------- */
@@ -1663,7 +1850,7 @@ function createEditor(canvas, opts) {
   };
 }
 
-if (typeof module !== 'undefined' && module.exports) module.exports = { Ops, EXAMPLES, buildExample, BL };
+if (typeof module !== 'undefined' && module.exports) module.exports = { Ops, presetMol, presetModel, findPreset, BL };
 
 /* ============================================================
    APP: wires the editor, the 3D engine and the two renderers together
@@ -1672,14 +1859,18 @@ if (typeof module !== 'undefined' && module.exports) module.exports = { Ops, EXA
 
 (function () {
   const $ = function (id) { return document.getElementById(id); };
-  const LS_KEY = 'molecule-stereogram.v1';
+  const STATE_VERSION = 2;                        // raise when the starting state changes, so saved state from before is dropped
+  const LS_KEY = 'molecule-stereogram.v' + STATE_VERSION;
+  const START_EXAMPLE = 'psilocybin';
   const TILT = 0.26;                              // the model leans toward the viewer a little
   const STAGE_BG = 0xff14100c;                    // ABGR
   const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   const settings = {
-    view: 'parallel', dots: reduceMotion ? 'frozen' : 'shimmer', palette: 'ink',
-    playing: !reduceMotion, speed: 0.6, depth: 0.34, strip: 0, dot: 1, showH: true,
+    view: 'parallel', dots: 'frozen', palette: 'confetti',
+    playing: !reduceMotion, speed: 0.2, depth: 0.5, strip: 98, dot: 1, showH: true,      // strip is narrowed to fit small screens
+    fade: 0.85,                                   // how quickly the molecule's echoes die away to either side
+    pattern: 'dots', zoom: 1.5,                   // 'dots', or 'custom' for the viewer's own picture
   };
   const PALETTES = {
     ink: ['#0d1117', '#f2f4f3'],
@@ -1691,6 +1882,50 @@ if (typeof module !== 'undefined' && module.exports) module.exports = { Ops, EXA
   function texture() {
     if (!textures[settings.palette]) textures[settings.palette] = makeDotTexture(512, PALETTES[settings.palette].map(abgr), 11);
     return textures[settings.palette];
+  }
+
+  /* ---------- picture patterns ---------- */
+  let customImage = null, tileCache = null;
+  function patternImage() {
+    const im = settings.pattern === 'custom' ? customImage : null;
+    return im && im.complete && im.naturalWidth ? im : null;
+  }
+  /* One strip of the picture, exactly tw pixels wide, as ABGR pixels. Its left and top edges are cross-faded
+     into what lies beyond its right and bottom edges, so the repeats join without a hard seam. */
+  function buildTile(im, tw, hs) {
+    const zoom = settings.zoom, b = Math.max(2, Math.round(tw * 0.12));
+    const cw = im.naturalWidth / zoom, ch = im.naturalHeight / zoom;
+    const th = Math.max(8, Math.round(tw / hs * ch / cw)), bv = Math.max(2, Math.round(th * 0.1));
+    const c = document.createElement('canvas'); c.width = tw + b; c.height = th + bv;
+    const g = c.getContext('2d', { willReadFrequently: true });
+    g.imageSmoothingQuality = 'high';
+    g.drawImage(im, (im.naturalWidth - cw) / 2, (im.naturalHeight - ch) / 2, cw, ch, 0, 0, tw + b, th + bv);
+    const sw = tw + b, src = new Uint32Array(g.getImageData(0, 0, sw, th + bv).data.buffer);
+    const mix = function (p, q, t) {              // t of p, the rest of q, per colour channel
+      const u = 1 - t;
+      return ((p & 255) * t + (q & 255) * u) | ((((p >> 8) & 255) * t + ((q >> 8) & 255) * u) << 8) | ((((p >> 16) & 255) * t + ((q >> 16) & 255) * u) << 16);
+    };
+    const wide = new Uint32Array(tw * (th + bv)), tile = new Uint32Array(tw * th);
+    for (let y = 0; y < th + bv; y++) {           // join left to right
+      for (let x = 0; x < tw; x++) wide[y * tw + x] = x < b ? mix(src[y * sw + x], src[y * sw + x + tw], x / b) : src[y * sw + x];
+    }
+    for (let y = 0; y < th; y++) {                // join top to bottom
+      for (let x = 0; x < tw; x++) {
+        const p = y < bv ? mix(wide[y * tw + x], wide[(y + th) * tw + x], y / bv) : wide[y * tw + x];
+        tile[y * tw + x] = (p | 0xff000000) >>> 0;
+      }
+    }
+    return { tile: tile, tw: tw, th: th };
+  }
+  function liveTile(tw, hs) {
+    const im = patternImage();
+    if (!im) return null;
+    const key = settings.pattern + '|' + tw + '|' + hs + '|' + settings.zoom + '|' + im.src.length;
+    if (!tileCache || tileCache.key !== key) {
+      try { tileCache = buildTile(im, tw, hs); tileCache.key = key; }
+      catch (e) { tileCache = null; settings.pattern = 'dots'; return null; }       // picture unreadable: fall back to dots
+    }
+    return tileCache;
   }
 
   let editor, model = { atoms: [], bonds: [] }, extents = null;
@@ -1724,7 +1959,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = { Ops, EXA
       m.atoms.every(function (a) { return a && isFinite(a.x) && isFinite(a.y) && ELEMENTS[a.el]; }) &&
       m.bonds.every(function (b) { return b && m.atoms[b.a] && m.atoms[b.b] && b.a !== b.b && b.order >= 1 && b.order <= 3; });
   }
-  function snapshot() { return { mol: editor ? editor.getMol() : null, settings: settings }; }
+  function snapshot() { return { v: STATE_VERSION, mol: editor ? editor.getMol() : null, settings: settings }; }
   function save() { try { localStorage.setItem(LS_KEY, JSON.stringify(snapshot())); } catch (e) { /* storage unavailable: fine */ } }
   function load() { try { return JSON.parse(localStorage.getItem(LS_KEY) || 'null'); } catch (e) { return null; } }
 
@@ -1736,7 +1971,9 @@ if (typeof module !== 'undefined' && module.exports) module.exports = { Ops, EXA
   }
   function rebuild(mol) {
     const t0 = performance.now();
-    model = build3D(mol);
+    if (mol.ref && !(findPreset(mol.ref) && findPreset(mol.ref).atoms.length === mol.atoms.length)) delete mol.ref;
+    const reference = mol.ref ? presetModel(mol.ref) : null;      // untouched example: use its reference conformer
+    model = reference || build3D(mol);
     extents = null; dirty = true;
     const F = molFormula(mol), P = perceive(mol);
     if (mol.atoms.length) {
@@ -1750,7 +1987,8 @@ if (typeof module !== 'undefined' && module.exports) module.exports = { Ops, EXA
     $('warn').hidden = !over;
     $('model-empty').hidden = mol.atoms.length > 0;
     if (stage.stereo) gifInfo();
-    $('build-ms').textContent = mol.atoms.length ? '3D shape solved in ' + Math.max(1, Math.round(performance.now() - t0)) + ' ms' : '';
+    $('build-ms').textContent = !mol.atoms.length ? '' : reference ? 'Showing the reference conformer for this example.'
+      : 'Shape solved by the built-in force field in ' + Math.max(1, Math.round(performance.now() - t0)) + ' ms.';
     save();
   }
   function getExtents() {
@@ -1814,12 +2052,16 @@ if (typeof module !== 'undefined' && module.exports) module.exports = { Ops, EXA
       ctx.putImageData(S.img, 0, 0);
       return;
     }
-    const shimmer = settings.dots === 'shimmer';
+    const crossed = settings.view === 'cross', E = 2 * strip * hs;
+    const pic = liveTile(stereoSeparation(crossed ? 1 : 0, E, settings.depth), hs);
+    const shimmer = settings.dots === 'shimmer' && !pic;
     const sep = stereogram(S.out32, S.R, {
-      E: 2 * strip * hs, mu: settings.depth, crossed: settings.view === 'cross',
+      E: E, mu: settings.depth, crossed: crossed,
       zMid: 0, zHalf: fit.Rd, zFloor: 0.1, tex: texture(), texW: 512, texH: 512,
       ox: shimmer ? (Math.random() * 512) | 0 : frozenOffset.x, oy: shimmer ? (Math.random() * 512) | 0 : frozenOffset.y,
       dot: settings.dot * hs, dotY: settings.dot,
+      tile: pic ? pic.tile : null, tileW: pic ? pic.tw : 0, tileH: pic ? pic.th : 0,
+      fade: shimmer ? 0 : settings.fade,          // fresh dots every frame hide the echoes by themselves
     });
     ctx.putImageData(S.img, 0, 0);
     /* two guide dots, exactly one background repeat apart */
@@ -1876,25 +2118,48 @@ if (typeof module !== 'undefined' && module.exports) module.exports = { Ops, EXA
       strip: Math.max(16, Math.round(settings.strip * ratio)), k: Math.max(0.5, liveK() * ratio) };
   }
   function gifContext(plan) {
-    const cols = PALETTES[settings.palette], n = cols.length, idx = [];
-    for (let i = 0; i < n; i++) idx.push(i);
-    const pal = cols.concat(['#0d1117', '#ffffff']).map(function (h) { const v = parseInt(h.slice(1), 16); return [v >> 16, (v >> 8) & 255, v & 255]; });
-    return { pal: pal, dark: n, white: n + 1, tex: makeDotTexture(512, idx, 11), Q0: Q.slice(),
-      R: makeRaster(plan.W, plan.H), out32: new Uint32Array(plan.W * plan.H), px: new Uint8Array(plan.W * plan.H) };
+    const c = { Q0: Q.slice(), R: makeRaster(plan.W, plan.H), out32: new Uint32Array(plan.W * plan.H), px: new Uint8Array(plan.W * plan.H),
+      prev: new Uint8Array(plan.W * plan.H), tile: null, tex: texture(), pal: null, map: null };
+    const im = patternImage();
+    if (im) {
+      const t = buildTile(im, stereoSeparation(settings.view === 'cross' ? 1 : 0, 2 * plan.strip, settings.depth), 1);
+      c.tile = t.tile; c.tileW = t.tw; c.tileH = t.th;
+    }
+    return c;
+  }
+  /* rows that differ from the previous frame (the whole picture for the first frame) */
+  function gifBand(c, plan, first) {
+    const W = plan.W, H = plan.H, a = c.px, b = c.prev;
+    let y0 = 0, y1 = H - 1;
+    if (!first) {
+      const differs = function (y) { for (let i = y * W, e = i + W; i < e; i++) if (a[i] !== b[i]) return true; return false; };
+      while (y0 < H - 1 && !differs(y0)) y0++;
+      while (y1 > y0 && !differs(y1)) y1--;
+    }
+    b.set(a);
+    return [y0, y1];
   }
   function gifFrame(plan, c, i) {
     const W = plan.W, H = plan.H;
     const M = matMul(rotX(TILT), matMul(rotY(2 * Math.PI * i / plan.N), c.Q0));
-    const fit = stereoFit(W, H, plan.strip, plan.k), shimmer = settings.dots === 'shimmer';
+    const fit = stereoFit(W, H, plan.strip, plan.k), shimmer = settings.dots === 'shimmer' && !c.tile;
     rasterize(c.R, model, M, fit.s, fit.s, settings.showH);
     const sep = stereogram(c.out32, c.R, {
       E: 2 * plan.strip, mu: settings.depth, crossed: settings.view === 'cross',
       zMid: 0, zHalf: fit.Rd, zFloor: 0.1, tex: c.tex, texW: 512, texH: 512,
       ox: shimmer ? (Math.random() * 512) | 0 : frozenOffset.x, oy: shimmer ? (Math.random() * 512) | 0 : frozenOffset.y,
       dot: settings.dot, dotY: settings.dot,
+      tile: c.tile, tileW: c.tileW, tileH: c.tileH,
+      fade: shimmer ? 0 : settings.fade,
     });
     const px = c.px, out = c.out32;
-    for (let j = 0; j < px.length; j++) px[j] = out[j];
+    if (!c.map) {                                 // a GIF holds 256 colours: choose them from the first frame
+      const q = quantizeColours(out, 254);
+      c.pal = q.palette.concat([[13, 17, 23], [255, 255, 255]]); c.dark = q.palette.length; c.white = c.dark + 1;
+      c.map = paletteMapper(q.palette);
+    }
+    const map = c.map;
+    for (let j = 0; j < px.length; j++) px[j] = map(out[j]);
     for (let d = -1; d <= 1; d += 2) {            // guide dots, drawn without smoothing so they stay in the palette
       const cx = W / 2 + d * sep / 2, cy = 15 * plan.k, ro = 8 * plan.k, ri = 4.5 * plan.k;
       for (let y = Math.max(0, Math.floor(cy - ro)); y <= Math.min(H - 1, Math.ceil(cy + ro)); y++) {
@@ -1912,11 +2177,18 @@ if (typeof module !== 'undefined' && module.exports) module.exports = { Ops, EXA
     if (!plan || $('gif-panel').hidden || gif.busy) return;
     if (!model.atoms.length) { $('gif-info').textContent = 'Draw a molecule first.'; $('gif-make').disabled = true; return; }
     $('gif-make').disabled = false;
-    const c = gifContext(plan), one = createGif(plan.W, plan.H, c.pal);
-    const before = one.bytes;
-    one.addFrame(gifFrame(plan, c, 0), plan.delay);
+    let c, one, first, later;
+    try {
+      c = gifContext(plan); gifFrame(plan, c, 0);
+      one = createGif(plan.W, plan.H, c.pal);
+      const b0 = one.bytes;
+      gifBand(c, plan, true); one.addFrame(c.px, plan.delay);
+      first = one.bytes - b0;
+      gifFrame(plan, c, 1); const band = gifBand(c, plan, false); one.addFrame(c.px, plan.delay, band[0], band[1]);
+      later = one.bytes - b0 - first;
+    } catch (e) { $('gif-info').textContent = 'This pattern cannot be exported here.'; return; }
     $('gif-info').textContent = 'One full 360\u00b0 turn in ' + plan.seconds.toFixed(1) + ' s (set by Spin speed), looping forever. ' +
-      plan.W + ' \u00d7 ' + plan.H + ' px, about ' + megabytes((one.bytes - before) * plan.N) + '. Uses the viewing mode, colors, dots and depth chosen below.';
+      plan.W + ' \u00d7 ' + plan.H + ' px, about ' + megabytes(first + later * (plan.N - 1)) + '. Uses the viewing mode, pattern and depth chosen below.';
   }
   function tick() { return new Promise(function (r) { setTimeout(r, 0); }); }
   async function makeGif() {
@@ -1928,9 +2200,13 @@ if (typeof module !== 'undefined' && module.exports) module.exports = { Ops, EXA
     $('gif-info').textContent = 'Rendering ' + plan.N + ' frames\u2026';
     let parts = null, bytes = 0;
     try {
-      const c = gifContext(plan), g = createGif(plan.W, plan.H, c.pal);
+      const c = gifContext(plan);
+      gifFrame(plan, c, 0);
+      const g = createGif(plan.W, plan.H, c.pal);
       for (let i = 0; i < plan.N && !gif.cancel; i++) {
-        g.addFrame(gifFrame(plan, c, i), plan.delay);
+        if (i) gifFrame(plan, c, i);
+        const band = gifBand(c, plan, i === 0);
+        g.addFrame(c.px, plan.delay, band[0], band[1]);
         $('gif-progress').value = (i + 1) / plan.N;
         if (i % 2) await tick();
       }
@@ -1975,7 +2251,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = { Ops, EXA
     if (dt < 31) return;                           // about 30 frames a second is plenty
     if (dirty) { pendingModel = pendingStereo = true; dirty = false; }
     const spinning = settings.playing && model.atoms.length > 0;
-    const shimmering = settings.dots === 'shimmer' && !reveal;
+    const shimmering = settings.dots === 'shimmer' && !reveal && !patternImage();
     lastDraw = t;
     if (!pendingModel && !pendingStereo && !spinning && !shimmering) return;
     if (spinning) Q = orthonormalize(matMul(rotY(settings.speed * Math.min(dt, 100) / 1000), Q));
@@ -1993,6 +2269,13 @@ if (typeof module !== 'undefined' && module.exports) module.exports = { Ops, EXA
     pressGroup('[data-view]', function (b) { return b.dataset.view === settings.view; });
     pressGroup('[data-dots]', function (b) { return b.dataset.dots === settings.dots; });
     pressGroup('[data-palette]', function (b) { return b.dataset.palette === settings.palette; });
+    pressGroup('[data-pattern]', function (b) { return b.dataset.pattern === settings.pattern; });
+    const picture = settings.pattern !== 'dots';
+    $('controls').classList.toggle('picture', picture);
+    $('controls').classList.toggle('shimmering', !picture && settings.dots === 'shimmer');
+    $('fade').value = settings.fade; $('fade-out').textContent = settings.fade ? Math.round(settings.fade * 100) + '%' : 'off';
+    $('zoom').value = settings.zoom; $('zoom-out').textContent = settings.zoom.toFixed(2).replace(/0$/, '') + '\u00d7';
+    $('pat-note').textContent = settings.pattern === 'custom' ? 'Using your own picture. It stays in this browser tab and is not uploaded anywhere.' : '';
     $('play').textContent = settings.playing ? 'Pause spin' : 'Spin';
     $('max-play').textContent = settings.playing ? 'Pause spin' : 'Spin';
     $('play').setAttribute('aria-pressed', settings.playing ? 'true' : 'false');
@@ -2016,10 +2299,29 @@ if (typeof module !== 'undefined' && module.exports) module.exports = { Ops, EXA
     $('reveal').addEventListener('click', function () { reveal = !reveal; commit(); });
     $('show-h').addEventListener('change', function () { settings.showH = $('show-h').checked; extents = null; commit(); });
     $('reset-view').addEventListener('click', function () { Q = [1, 0, 0, 0, 1, 0, 0, 0, 1]; extents = null; dirty = true; });
-    [['speed', 'speed'], ['depth', 'depth'], ['strip', 'strip'], ['dot', 'dot']].forEach(function (p) {
+    [['speed', 'speed'], ['depth', 'depth'], ['strip', 'strip'], ['dot', 'dot'], ['zoom', 'zoom'], ['fade', 'fade']].forEach(function (p) {
       $(p[0]).addEventListener('input', function () { settings[p[1]] = +$(p[0]).value; commit(); });
     });
     function commit() { dirty = true; syncControls(); save(); gifInfo(); }
+
+    /* patterns: random dots, or the viewer's own picture */
+    function choose(id) { settings.pattern = id; commit(); }
+    $('pat-dots').addEventListener('click', function () { choose('dots'); });
+    $('pat-custom').addEventListener('click', function () { if (customImage) choose('custom'); });
+    $('pat-upload').addEventListener('click', function () { $('pat-file').click(); });
+    $('pat-file').addEventListener('change', function () {
+      const f = $('pat-file').files && $('pat-file').files[0];
+      if (!f) return;
+      const im = new Image(), url = URL.createObjectURL(f);
+      im.onload = function () {
+        customImage = im; tileCache = null;
+        const thumb = $('pat-custom'); thumb.textContent = ''; const t = new Image(); t.alt = ''; t.src = url; thumb.appendChild(t); thumb.hidden = false;
+        choose('custom');
+      };
+      im.onerror = function () { $('pat-note').textContent = 'That file could not be read as a picture. Try a JPEG or PNG.'; };
+      im.src = url;
+      $('pat-file').value = '';
+    });
 
     /* full-window view */
     $('maximize').addEventListener('click', function () { setMax(true); });
@@ -2064,7 +2366,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = { Ops, EXA
     $('clear').addEventListener('click', function () { editor.clear(); });
     $('example').addEventListener('change', function () {
       const k = $('example').value;
-      if (EXAMPLES[k]) editor.setMol(buildExample(k), true);
+      if (findPreset(k)) editor.setMol(presetMol(k), true);
       $('example').value = '';
     });
     document.addEventListener('keydown', function (e) {
@@ -2113,16 +2415,24 @@ if (typeof module !== 'undefined' && module.exports) module.exports = { Ops, EXA
 
   /* ---------- start ---------- */
   function start(hot) {
-    const saved = (hot && hot.mol !== undefined ? hot : null) || load() || {};
+    let saved = (hot && hot.mol !== undefined ? hot : null) || load() || {};
+    if (saved.v !== STATE_VERSION) saved = {};
     if (saved.settings) Object.keys(settings).forEach(function (k) { if (typeof saved.settings[k] === typeof settings[k]) settings[k] = saved.settings[k]; });
     if (!PALETTES[settings.palette]) settings.palette = 'ink';
     settings.speed = Math.max(0.2, Math.min(2, settings.speed)); settings.depth = Math.max(0.2, Math.min(0.5, settings.depth));
     settings.dot = Math.max(1, Math.min(4, Math.round(settings.dot)));
+    settings.zoom = Math.max(1, Math.min(4, settings.zoom)); settings.fade = Math.max(0, Math.min(0.85, settings.fade));
+    settings.pattern = 'dots';                      // an own picture lives only in the open tab, so every visit starts on dots
     editor = createEditor($('editor'), { colors: colours, onChange: rebuild });
+    const groups = {};
+    PRESETS.forEach(function (p) {                  // fill the examples menu
+      if (!groups[p.group]) { groups[p.group] = document.createElement('optgroup'); groups[p.group].label = p.group; $('example').appendChild(groups[p.group]); }
+      const o = document.createElement('option'); o.value = p.key; o.textContent = p.name; groups[p.group].appendChild(o);
+    });
     bindControls();
     resizeAll();
     syncControls();
-    editor.setMol(validMol(saved.mol) && saved.mol.atoms.length ? saved.mol : buildExample('cyclohexane'), false);
+    editor.setMol(validMol(saved.mol) && saved.mol.atoms.length ? saved.mol : presetMol(START_EXAMPLE), false);
     let rt = null;
     window.addEventListener('resize', function () { clearTimeout(rt); rt = setTimeout(resizeAll, 120); });
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { editor.redraw(); });
