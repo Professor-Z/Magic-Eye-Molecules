@@ -134,7 +134,7 @@ kbd{font:500 .78rem var(--mono);border:1px solid var(--line);border-radius:4px;p
   <section class="card" aria-labelledby="h-model">
     <div class="card-head"><span class="step">2</span><h2 id="h-model">Check the 3D model</h2></div>
     <div class="model-stage">
-      <canvas id="model" aria-label="Rotating ball-and-stick model of the drawn molecule. Drag to turn it."></canvas>
+      <canvas id="model" tabindex="0" aria-label="Rotating ball-and-stick model of the drawn molecule. Drag or use the arrow keys to turn it."></canvas>
       <p id="model-empty" hidden>Draw a structure and its 3D model appears here.</p>
     </div>
     <div class="readout"><span id="formula">C<sub>6</sub>H<sub>12</sub></span><span id="mass"></span><span id="count"></span></div>
@@ -166,7 +166,10 @@ html.max-open{overflow:hidden}
 #gif-result{display:flex;flex-direction:column;gap:10px}
 #gif-preview{display:block;max-width:100%;height:auto;border-radius:8px;background:var(--stage)}
 .btn:disabled{opacity:.5;cursor:default}
-#stereo{display:block;width:100%;aspect-ratio:2.15/1;min-height:260px;max-height:520px}
+#stereo{display:block;width:100%;aspect-ratio:2.15/1;min-height:260px;max-height:520px;cursor:grab;touch-action:pan-y}
+#stereo.grabbing,#model.grabbing{cursor:grabbing}
+.stereo-stage.max #stereo{touch-action:none}
+.turn-hint{margin:-4px 0 0}
 .panel{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:20px 28px}
 @media (max-width:860px){.panel{grid-template-columns:minmax(0,1fr)}}
 .controls{display:flex;flex-wrap:wrap;gap:14px 22px;align-content:start}
@@ -192,12 +195,13 @@ html.max-open{overflow:hidden}
     <button class="btn" id="gif-open" aria-expanded="false" aria-controls="gif-panel">Export GIF</button>
     <p id="view-hint">Look through the screen, as if at something far behind it, until the two white dots become three.</p></div>
   <div class="stereo-stage" id="stereo-stage">
-    <canvas id="stereo" aria-label="Animated random-dot stereogram hiding the rotating molecule"></canvas>
+    <canvas id="stereo" tabindex="0" aria-label="Animated random-dot stereogram hiding the rotating molecule. Drag or use the arrow keys to turn the molecule."></canvas>
     <div class="max-bar" id="max-bar">
       <button class="btn" id="max-play">Pause spin</button>
       <button class="btn" id="max-exit" title="Esc also exits">Exit full view</button>
     </div>
   </div>
+  <p class="fine turn-hint">Drag the picture to turn the molecule yourself, or click it and use the arrow keys. It is easiest with the spin paused, and frozen dots keep the static steady while you turn.</p>
   <div class="gif-panel" id="gif-panel" hidden>
     <div class="gif-opts">
       <div class="group"><span>Width</span>
@@ -2070,20 +2074,41 @@ if (typeof module !== 'undefined' && module.exports) module.exports = { Ops, EXA
       else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'y') { e.preventDefault(); editor.redo(); }
     });
 
-    /* drag the 3D model to turn it */
-    const mc = $('model');
-    let grab = null;
-    mc.addEventListener('pointerdown', function (e) { grab = { x: e.clientX, y: e.clientY }; try { mc.setPointerCapture(e.pointerId); } catch (err) { /* fine */ } e.preventDefault(); });
-    mc.addEventListener('pointermove', function (e) {
-      if (!grab) return;
-      const dx = (e.clientX - grab.x) * 0.012, dy = (e.clientY - grab.y) * 0.012;
-      grab = { x: e.clientX, y: e.clientY };
+    /* drag the 3D model, or the stereogram itself, to turn the molecule */
+    function turnBy(dx, dy) {
       const turn = matMul(rotY(dx), rotX(dy));
       Q = orthonormalize(matMul(matMul(rotX(-TILT), matMul(turn, rotX(TILT))), Q));
       extents = null; dirty = true;
+    }
+    function attachTurn(el, gain) {
+      let grab = null;
+      el.addEventListener('pointerdown', function (e) {
+        if (e.button !== undefined && e.button !== 0) return;
+        grab = { x: e.clientX, y: e.clientY };
+        try { el.setPointerCapture(e.pointerId); } catch (err) { /* fine */ }
+        el.classList.add('grabbing');
+      });
+      el.addEventListener('pointermove', function (e) {
+        if (!grab) return;
+        turnBy((e.clientX - grab.x) * gain, (e.clientY - grab.y) * gain);
+        grab = { x: e.clientX, y: e.clientY };
+      });
+      const release = function () { grab = null; el.classList.remove('grabbing'); };
+      el.addEventListener('pointerup', release); el.addEventListener('pointercancel', release);
+    }
+    attachTurn($('model'), 0.012);
+    attachTurn($('stereo'), 0.009);
+    /* arrow keys turn it too: handy when your eyes are locked on the picture */
+    document.addEventListener('keydown', function (e) {
+      if (!(maximized || document.activeElement === $('stereo') || document.activeElement === $('model'))) return;
+      const step = (e.shiftKey ? 15 : 5) * Math.PI / 180;
+      if (e.key === 'ArrowLeft') turnBy(-step, 0);
+      else if (e.key === 'ArrowRight') turnBy(step, 0);
+      else if (e.key === 'ArrowUp') turnBy(0, -step);
+      else if (e.key === 'ArrowDown') turnBy(0, step);
+      else return;
+      e.preventDefault();
     });
-    const release = function () { grab = null; };
-    mc.addEventListener('pointerup', release); mc.addEventListener('pointercancel', release);
   }
 
   /* ---------- start ---------- */
