@@ -299,6 +299,7 @@ html.max-open{overflow:hidden}
       <div class="sliders model-style">
         <div class="slider"><label for="atom">Atom size <output id="atom-out" for="atom"></output></label><input type="range" id="atom" min="-0.15" max="1" step="0.05" value="0.05"></div>
         <div class="slider"><label for="bond">Bond thickness <output id="bond-out" for="bond"></output></label><input type="range" id="bond" min="0.4" max="2.5" step="0.1" value="1.6"></div>
+        <div class="slider picture-only"><label for="rowshift">Row offset <output id="rowshift-out" for="rowshift"></output></label><input type="range" id="rowshift" min="0" max="0.95" step="0.05" value="0"></div>
       </div>
     </div>
     <details class="instructions" id="instructions">
@@ -329,6 +330,7 @@ html.max-open{overflow:hidden}
           <div><dt>Strip width</dt><dd>The distance between repeats, which is how far apart your eyes have to aim. Narrower is easier. For parallel viewing it must be smaller on screen than the gap between your pupils, about 6 cm. It starts at 170 px and goes up to 240 px where the window is wide enough; a wider strip also makes the answer's two pictures larger.</dd></div>
           <div><dt>Dot size</dt><dd>The size of each dot, from 1 to 4 px; it starts at 4. Larger dots read better from a distance and make far smaller movies, but give a coarser molecule. Dot patterns only.</dd></div>
           <div><dt>Picture zoom</dt><dd>Shown with picture patterns. Sets how much of the picture each strip shows: 1&times; is the full width, higher values zoom in on the middle.</dd></div>
+          <div><dt>Row offset</dt><dd>A picture pattern repeats down the page as well as across. This slides each row of pictures sideways from the row above, as a share of the strip width: 0% stacks them in straight columns, 50% lays them like bricks. The depth is unaffected. Where two rows meet, the picture no longer joins up, so a faint line can show there. Picture patterns only.</dd></div>
           <div><dt>Atom size</dt><dd>The radius of the spheres, in the 3D model and the stereogram alike. At the left they are small balls on sticks. Toward the right they grow to each element&rsquo;s van der Waals radius, which gives a space-filling model with the bonds hidden inside.</dd></div>
           <div><dt>Bond thickness</dt><dd>The radius of the sticks, independent of atom size. Thicker bonds are easier to pick out in the stereogram.</dd></div>
           <div><dt>Turning by hand</dt><dd>Drag the stereogram or the 3D model, or click either one and use the arrow keys (hold Shift for bigger steps). Reset view, under the model, returns to the starting position.</dd></div>
@@ -1170,7 +1172,8 @@ function stereogram(out32, R, o) {
                   to shape the background instead of leaving it flat, optional. Keep zFloor above amp so the model stays in front.
           dots:   tex (Uint32Array texW x texH, powers of two), texW, texH, ox, oy, dot (picture pixels), dotY
           picture: tile (Uint32Array tileW x tileH, tileW = stereoBackgroundSep(...)), tileW, tileH,
-                   tileOX, tileOY (shift the picture inside its strip by this many grid steps and rows, optional) }
+                   tileOX, tileOY (shift the picture inside its strip by this many grid steps and rows, optional),
+                   tileRowShift (each row of pictures sits this many grid steps to the right of the row above, optional) }
      Returns the background separation in picture pixels. */
   const W = R.W, H = R.H, zb = R.z;
   const os = o.os || 1, Wv = W * os, E = o.E * os, mu = o.mu, crossed = !!o.crossed;
@@ -1198,7 +1201,11 @@ function stereogram(out32, R, o) {
   const cx = Wv >> 1, base = cx - (bgSep >> 1);
   if (!S._strip || S._strip.length < bgSep) S._strip = new Uint32Array(bgSep + 8);
   const strip = S._strip, m0 = ((-base) % bgSep + bgSep) % bgSep;
-  const toy = tile ? (((o.tileOY | 0) % th) + th) % th : 0;
+  /* toyAll is the whole vertical shift, however large. Rows of pictures are numbered from it, so that with a
+     row offset each row keeps its own sideways place as the picture drifts up, with no jump when the shift
+     passes a whole picture height. */
+  const toyAll = tile ? (o.tileOY | 0) : 0, toy = tile ? ((toyAll % th) + th) % th : 0;
+  const rsh = tile ? (((o.tileRowShift | 0) % tw) + tw) % tw : 0;
   const txo = tile ? ((((tw >> 1) - cx % tw + (o.tileOX | 0)) % tw) + tw) % tw : 0;      // puts the middle of the picture on the centre column, then shifts it
   /* Echo fade. A plain stereogram copies the molecule's imprint into every strip out to both edges.
      With keep < 1, each copy between two flat-background pixels is pulled back toward the undisturbed
@@ -1256,6 +1263,7 @@ function stereogram(out32, R, o) {
       for (let k = 0; k < os; k++) zr[v++] = z;
     }
     const trow = tile ? ((y + toy) % th) * tw : ((((y / dsy) | 0) + oy) & tmy) * texW;
+    const txr = rsh ? (((txo - Math.floor((y + toyAll) / th) * rsh) % tw) + tw) % tw : txo;        // this row of pictures' own sideways offset
     nrow = (((y / (dsy || 1)) | 0) & 63) << 6;
     /* the undisturbed pattern for this row: one strip, repeated */
     if (flow) {
@@ -1264,10 +1272,10 @@ function stereogram(out32, R, o) {
         const dx = fax * (sinT[(u + y * 13 + fp) & 4095] + 0.6 * sinT[(2 * u - y * 9 + 2 * fp + 1000) & 4095]);
         const yy = y + Math.round(fay * sinT[(u + y * 11 - fp + 500) & 4095]);
         let mm = (m + Math.round(dx)) % bgSep; if (mm < 0) mm += bgSep;
-        strip[m] = tile ? tile[((((yy + toy) % th) + th) % th) * tw + (base + mm + txo) % tw]
+        strip[m] = tile ? tile[((((yy + toy) % th) + th) % th) * tw + (base + mm + (rsh ? (((txo - Math.floor((yy + toyAll) / th) * rsh) % tw) + tw) % tw : txo)) % tw]
           : tex[((((yy / dsy) | 0) + oy) & tmy) * texW + (((((base + mm) / dsx) | 0) + ox) & tmx)];
       }
-    } else if (tile) for (let m = 0; m < bgSep; m++) strip[m] = tile[trow + (base + m + txo) % tw];
+    } else if (tile) for (let m = 0; m < bgSep; m++) strip[m] = tile[trow + (base + m + txr) % tw];
     else for (let m = 0; m < bgSep; m++) strip[m] = tex[trow + (((((base + m) / dsx) | 0) + ox) & tmx)];
     for (let x = 0, m = m0; x < Wv; x++) { clean[x] = strip[m]; if (++m === bgSep) m = 0; }
     let src = clean;
@@ -1983,7 +1991,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = { Ops, pre
     relief: 'flat',                               // background shape: flat, waves, ripples or bumps
     picMotion: 'still',                           // picture patterns: still, drift (slides through the strips) or shimmer (jumps every frame)
     atom: 0.05, bond: 1.6,                          // model style: 0 = ball and stick, 1 = space-filling; bond thickness multiplier
-    pattern: 'micrograph-01', zoom: 1,                 // 'dots', a built-in picture id from patterns.js, or 'own-N' for one of the viewer's own
+    pattern: 'micrograph-01', zoom: 1, rowShift: 0,                 // 'dots', a built-in picture id from patterns.js, or 'own-N' for one of the viewer's own
   };
   const PALETTES = {
     ink: ['#0d1117', '#f2f4f3'],
@@ -2280,6 +2288,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = { Ops, pre
       dot: settings.dot * hs, dotY: settings.dot,
       tile: pic ? pic.tile : null, tileW: pic ? pic.tw : 0, tileH: pic ? pic.th : 0,
       tileOX: pic ? Math.round(shift[0] * pic.tw) : 0, tileOY: pic ? Math.round(shift[1] * pic.th) : 0,
+      tileRowShift: pic ? Math.round(settings.rowShift * pic.tw) : 0,
     });
     if (!still && pic) tuneOs(performance.now() - t0, S.W);
     ctx.putImageData(S.img, 0, 0);
@@ -2344,7 +2353,9 @@ if (typeof module !== 'undefined' && module.exports) module.exports = { Ops, pre
     const c = { Q0: Q.slice(), phase0: 2 * turned, canvas: canvas, ctx: ctx, img: img, out32: new Uint32Array(img.data.buffer),
       R: makeRaster(plan.W, plan.H), tile: null, tex: texture(), twinkle: settings.dots === 'twinkle' ? TWINKLE : 0, os: 1,
       shift0: pictureShift(),
-      /* a drifting picture must be back where it began when the movie ends: a whole number of strips */
+      /* a drifting picture must be back where it began when the movie ends: a whole number of strips across and of
+         pictures down. With a row offset, each picture height it drifts up also has to be matched by one row offset
+         sideways (see exportFrame), because the row that ends up in a place is the next one down. */
       driftX: Math.max(1, Math.round(plan.seconds * DRIFT_X)), driftY: Math.max(1, Math.round(plan.seconds * DRIFT_Y)) };
     const im = patternImage();
     if (im) {                                     // exported pictures always use the finest depth grid
@@ -2373,7 +2384,9 @@ if (typeof module !== 'undefined' && module.exports) module.exports = { Ops, pre
       ox: shimmer ? (Math.random() * 512) | 0 : frozenOffset.x, oy: shimmer ? (Math.random() * 512) | 0 : frozenOffset.y,
       dot: settings.dot, dotY: settings.dot,
       tile: c.tile, tileW: c.tileW, tileH: c.tileH,
-      tileOX: c.tile ? Math.round(shift[0] * c.tileW) : 0, tileOY: c.tile ? Math.round(shift[1] * c.tileH) : 0,
+      tileOX: c.tile ? Math.round(shift[0] * c.tileW) + (settings.picMotion === 'drift' ? Math.round(c.driftY * Math.round(settings.rowShift * c.tileW) * part) : 0) : 0,
+      tileOY: c.tile ? Math.round(shift[1] * c.tileH) : 0,
+      tileRowShift: c.tile ? Math.round(settings.rowShift * c.tileW) : 0,
     });
     const ctx = c.ctx, k = plan.k;
     ctx.putImageData(c.img, 0, 0);
@@ -2570,6 +2583,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = { Ops, pre
     $('atom-out').textContent = settings.atom >= 0.995 ? 'space-filling' : Math.abs(settings.atom) < 0.005 ? 'ball and stick' : settings.atom < 0 ? 'small' : Math.round(settings.atom * 100) + '% of full size';
     $('bond-out').textContent = settings.bond.toFixed(1) + '\u00d7';
     $('zoom').value = settings.zoom; $('zoom-out').textContent = settings.zoom.toFixed(2).replace(/0$/, '') + '\u00d7';
+    $('rowshift').value = settings.rowShift; $('rowshift-out').textContent = Math.round(settings.rowShift * 100) + '%';
     const builtIn = builtInPattern(settings.pattern);
     if (patNote) { $('pat-note').textContent = patNote; patNote = ''; }
     else $('pat-note').textContent = ownImages[settings.pattern] ? 'Using your own picture. Your pictures stay in this browser tab until it is closed or reloaded, and are not uploaded anywhere.' : builtIn ? builtIn.label + '.' : '';
@@ -2599,7 +2613,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = { Ops, pre
     $('show-h').addEventListener('change', function () { settings.showH = $('show-h').checked; extents = null; commit(); });
     $('flow').addEventListener('change', function () { settings.flow = $('flow').checked; commit(); });
     $('reset-view').addEventListener('click', function () { Q = [1, 0, 0, 0, 1, 0, 0, 0, 1]; extents = null; dirty = true; });
-    [['strip', 'strip'], ['dot', 'dot'], ['zoom', 'zoom']].forEach(function (p) {
+    [['strip', 'strip'], ['dot', 'dot'], ['zoom', 'zoom'], ['rowshift', 'rowShift']].forEach(function (p) {
       $(p[0]).addEventListener('input', function () { settings[p[1]] = +$(p[0]).value; commit(); });
     });
     $('speed').addEventListener('input', function () { settings.speed = sliderToSpeed(+$('speed').value); commit(); });
@@ -2772,6 +2786,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = { Ops, pre
     settings.speed = Math.max(2 * Math.PI / SLOWEST, Math.min(2 * Math.PI / FASTEST, settings.speed));
     settings.dot = Math.max(1, Math.min(4, Math.round(settings.dot)));
     settings.zoom = Math.max(1, Math.min(4, settings.zoom));
+    settings.rowShift = Math.max(0, Math.min(0.95, +settings.rowShift || 0));
     if (['shimmer', 'twinkle', 'frozen'].indexOf(settings.dots) < 0) settings.dots = 'frozen';
     if (settings.relief !== 'flat' && !RELIEF_SCALE[settings.relief]) settings.relief = 'flat';
     settings.atom = Math.max(-0.15, Math.min(1, settings.atom)); settings.bond = Math.max(0.4, Math.min(2.5, settings.bond));
