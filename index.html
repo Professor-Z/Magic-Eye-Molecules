@@ -292,7 +292,7 @@ html.max-open{overflow:hidden}
       </div></div>
       <div class="sliders">
         <div class="slider"><label for="speed">Spin speed <output id="speed-out" for="speed"></output></label><input type="range" id="speed" min="0" max="1" step="0.005" value="0.22"></div>
-        <div class="slider"><label for="strip">Strip width <output id="strip-out" for="strip"></output></label><input type="range" id="strip" min="44" max="170" step="1" value="98"></div>
+        <div class="slider"><label for="strip">Strip width <output id="strip-out" for="strip"></output></label><input type="range" id="strip" min="44" max="240" step="1" value="170"></div>
         <div class="slider dots-only"><label for="dot">Dot size <output id="dot-out" for="dot"></output></label><input type="range" id="dot" min="1" max="4" step="1" value="4"></div>
         <div class="slider picture-only"><label for="zoom">Picture zoom <output id="zoom-out" for="zoom"></output></label><input type="range" id="zoom" min="1" max="4" step="0.25" value="1"></div>
       </div>
@@ -322,11 +322,11 @@ html.max-open{overflow:hidden}
           <div><dt>Picture</dt><dd>How a picture pattern behaves over time. Still holds it in place. Drifting slides the picture steadily through the strips. Shimmering throws it to a new place on every frame, the picture version of shimmering dots: a strong flicker, in which only the molecule holds still once your eyes lock in. Both move every row at once and leave the depth alone. Picture patterns only.</dd></div>
           <div><dt>Colors</dt><dd>The dot colors: Ink, Confetti, Sea, Fire, Forest, Aurora or Sunset. The depth is identical in all of them.</dd></div>
           <div><dt>Spin</dt><dd>Starts and pauses the rotation. The page opens paused, because a still picture is the easiest one to lock onto.</dd></div>
-          <div><dt>Show the answer</dt><dd>Swaps the stereogram for the plain 3D model, so you can check what you should be seeing. Press it again to go back.</dd></div>
+          <div><dt>Show the answer</dt><dd>Swaps the stereogram for a stereo pair of the model in color, like the ones PyMOL and Jmol draw: two pictures side by side, one for each eye, with a white dot above each. The 3D molecule is the middle picture, between the two. With Parallel viewing the pictures sit one strip width apart, under the same guide dots as the stereogram, so the gaze you are already holding shows the answer at once; pictures can be no farther apart than your eyes for parallel viewing, so they are small, and a wider strip makes them larger. With Cross-eyed viewing each picture fills half of the window. Press it again to go back.</dd></div>
           <div><dt>Background shape</dt><dd>What lies behind the molecule in depth. Flat is a plain sheet. Waves are long rolling swells, Ripples are rings spreading from the middle, and Bumps are an egg-box of hills and hollows. A shaped background reshapes the pattern everywhere, not only beside the molecule, and takes about a fifth of the depth range away from the molecule.</dd></div>
           <div><dt>Flow while turning</dt><dd>Depth is carried by sideways shifts only, so on a flat background a turning molecule disturbs the pattern only in its own rows, to its left and right. With this on, the whole pattern ripples gently as the molecule turns, above and below it too, and a shaped background rolls along with it. Copies of the molecule's outline to its left and right remain: no stereogram can avoid those. It has no effect on a flat background of shimmering dots.</dd></div>
           <div><dt>Spin speed</dt><dd>How long one full turn takes, from 60 seconds down to 3. It also sets the length of an exported movie.</dd></div>
-          <div><dt>Strip width</dt><dd>The distance between repeats, which is how far apart your eyes have to aim. Narrower is easier. For parallel viewing it must be smaller on screen than the gap between your pupils, about 6 cm.</dd></div>
+          <div><dt>Strip width</dt><dd>The distance between repeats, which is how far apart your eyes have to aim. Narrower is easier. For parallel viewing it must be smaller on screen than the gap between your pupils, about 6 cm. It starts at 170 px and goes up to 240 px where the window is wide enough; a wider strip also makes the answer's two pictures larger.</dd></div>
           <div><dt>Dot size</dt><dd>The size of each dot, from 1 to 4 px; it starts at 4. Larger dots read better from a distance and make far smaller movies, but give a coarser molecule. Dot patterns only.</dd></div>
           <div><dt>Picture zoom</dt><dd>Shown with picture patterns. Sets how much of the picture each strip shows: 1&times; is the full width, higher values zoom in on the middle.</dd></div>
           <div><dt>Atom size</dt><dd>The radius of the spheres, in the 3D model and the stereogram alike. At the left they are small balls on sticks. Toward the right they grow to each element&rsquo;s van der Waals radius, which gives a space-filling model with the bonds hidden inside.</dd></div>
@@ -1045,8 +1045,8 @@ function modelExtents(model, Q, showH, tilt) {
 
 /* Draw the model into raster R.
    M: view rotation. sx, sy: pixels per angstrom (x may differ from y on high-density canvases).
-   minStick: smallest bond radius, in angstroms (optional). dy: move the model down by this many pixels (optional). */
-function rasterize(R, model, M, sx, sy, showH, minStick, dy) {
+   minStick: smallest bond radius, in angstroms (optional). dy, dx: move the model down and right by this many pixels (optional). */
+function rasterize(R, model, M, sx, sy, showH, minStick, dy, dx) {
   const W = R.W, H = R.H, zb = R.z, sh = R.shade, cb = R.col;
   zb.fill(Z_EMPTY); cb.fill(0);
   const n = model.atoms.length;
@@ -1057,7 +1057,7 @@ function rasterize(R, model, M, sx, sy, showH, minStick, dy) {
     P[3 * i + 1] = M[3] * a.x + M[4] * a.y + M[5] * a.z;
     P[3 * i + 2] = M[6] * a.x + M[7] * a.y + M[8] * a.z;
   }
-  const hw = W / 2, hh = H / 2 + (dy || 0);
+  const hw = W / 2 + (dx || 0), hh = H / 2 + (dy || 0);
 
   /* balls */
   for (let i = 0; i < n; i++) {
@@ -1128,11 +1128,12 @@ function rasterize(R, model, M, sx, sy, showH, minStick, dy) {
 }
 
 /* Paint the shaded model (what the stereogram hides) into RGBA pixels. */
-function paintModel(out32, R, bg32, zMid, zHalf) {
+/* keep: leave what is already in out32 wherever this view of the model is empty (to paint a second view beside a first). */
+function paintModel(out32, R, bg32, zMid, zHalf, keep) {
   const zb = R.z, sh = R.shade, cb = R.col, n = R.W * R.H;
   for (let i = 0; i < n; i++) {
     const c = cb[i];
-    if (!c) { out32[i] = bg32; continue; }
+    if (!c) { if (!keep) out32[i] = bg32; continue; }
     const rgb = ELEMENTS[ELEMENT_ORDER[c - 1]].rgb;
     let k = sh[i] / 255;
     k *= 0.72 + 0.28 * Math.max(0, Math.min(1, (zb[i] - zMid + zHalf) / (2 * zHalf)));   // far atoms a little dimmer
@@ -2172,7 +2173,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = { Ops, pre
     stage.stereo = setupStage($('stereo'), 'stereo');
     if (stage.stereo && !settings.strip) settings.strip = Math.max(44, Math.min(125, Math.round(stage.stereo.cssW / 8)));
     if (stage.stereo) {
-      const maxStrip = Math.max(50, Math.min(170, Math.floor(stage.stereo.cssW / 4)));
+      const maxStrip = Math.max(50, Math.min(240, Math.floor(stage.stereo.cssW / 4)));
       $('strip').max = maxStrip;
       if (settings.strip > maxStrip) settings.strip = maxStrip;
       $('strip').value = settings.strip; $('strip-out').textContent = settings.strip + ' px';
@@ -2201,6 +2202,33 @@ if (typeof module !== 'undefined' && module.exports) module.exports = { Ops, pre
     const e = getExtents(), Rd = e.rxz * Math.cos(TILT) + e.ry * Math.sin(TILT);
     const s = Math.max(6 * k, Math.min((cssW / 2 - strip * 0.8) / e.rxz, FILL * cssH / (e.top - e.bottom)));
     return { s: s, Rd: Rd, dy: (e.top + e.bottom) / 2 * s };
+  }
+  /* The answer is a stereo pair like the ones PyMOL and Jmol draw: the model twice, side by side, as seen by the
+     left and the right eye. The pictures do not overlap, and the fused 3D molecule appears between them.
+     Crossing the eyes works at any distance apart, so for cross-eyed viewing each picture gets half of the
+     stage and is drawn as large as fits there. Parallel viewing only works while the pictures are no farther
+     apart than the viewer's eyes, so there they sit exactly one strip width apart: the distance the viewer is
+     already holding for the stereogram, with the guide dots in the same places. The same gaze then fuses the
+     answer straight away, but each picture has to fit inside one strip and is that much smaller.
+     The guide dots sit above the two pictures: when they become three, the middle picture is in 3D.
+     t: { out32, R, ctx, img, W, H (CSS pixels), hs (canvas pixels per CSS pixel across), k (size of the guide dots) } */
+  const STEREO_TURN = 0.05;                        // each eye's view is turned this far (radians) from straight on: 5.7 degrees between them
+  function drawAnswer(t, M, strip) {
+    const e = getExtents(), Rd = e.rxz * Math.cos(TILT) + e.ry * Math.sin(TILT), hs = t.hs, ctx = t.ctx, crossed = settings.view === 'cross';
+    const apart = crossed ? t.W / 2 : Math.min(stereoBackgroundSep(2 * strip, DEPTH, false, 1), t.W / 2);
+    /* each picture must stay in its own half of the gap: its widest reach in a full turn, plus the sideways shift of the eye's turn */
+    const s = Math.max(2, Math.min((apart / 2 - 5) / (e.rxz + STEREO_TURN * Rd), FILL * t.H / (e.top - e.bottom)));
+    const dy = (e.top + e.bottom) / 2 * s, stick = Math.min(3.5, 0.1 * s) / s;
+    for (let eye = -1; eye <= 1; eye += 2) {        // -1 is the left picture: the left eye's view for parallel viewing, the right eye's for crossing
+      const turn = (crossed ? -eye : eye) * -STEREO_TURN;
+      rasterize(t.R, model, matMul(rotY(turn), M), s * hs, s, settings.showH, stick, dy, eye * apart / 2 * hs);
+      paintModel(t.out32, t.R, STAGE_BG, 0, Rd, eye > 0);
+    }
+    ctx.putImageData(t.img, 0, 0);
+    for (let d = -1; d <= 1; d += 2) {
+      const x = (t.W / 2 + d * apart / 2) * hs, y = 15 * t.k;
+      ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.ellipse(x, y, 4.5 * t.k * hs, 4.5 * t.k, 0, 0, 7); ctx.fill();
+    }
   }
   function liveK() { return stage.stereo ? Math.max(1, stage.stereo.cssH / 520) : 1; }
   /* Smoothness. Every row rounds its depth steps at a different point, which already turns terraces into
@@ -2234,13 +2262,9 @@ if (typeof module !== 'undefined' && module.exports) module.exports = { Ops, pre
     if (!S) return;
     const strip = settings.strip, hs = S.hs, k = liveK();
     const fit = stereoFit(S.cssW, S.cssH, strip, k);
-    rasterize(S.R, model, M, fit.s * hs, fit.s, settings.showH, 3.5 / fit.s, fit.dy);
     const ctx = S.ctx;
-    if (reveal) {
-      paintModel(S.out32, S.R, STAGE_BG, 0, fit.Rd);
-      ctx.putImageData(S.img, 0, 0);
-      return;
-    }
+    if (reveal) { drawAnswer({ out32: S.out32, R: S.R, ctx: ctx, img: S.img, W: S.cssW, H: S.cssH, hs: hs, k: k }, M, strip); return; }
+    rasterize(S.R, model, M, fit.s * hs, fit.s, settings.showH, 3.5 / fit.s, fit.dy);
     const crossed = settings.view === 'cross', E = 2 * strip * hs;
     const os = !patternImage() ? 1 : still ? finestOs(S.W) : Math.min(osLive, finestOs(S.W));
     const pic = liveTile(stereoBackgroundSep(E, DEPTH, crossed, os), hs * os);
@@ -2338,8 +2362,8 @@ if (typeof module !== 'undefined' && module.exports) module.exports = { Ops, pre
     const W = plan.W, H = plan.H, crossed = settings.view === 'cross';
     const M = matMul(rotX(TILT), matMul(rotY(angle), c.Q0));
     const fit = stereoFit(W, H, plan.strip, plan.k), shimmer = settings.dots === 'shimmer' && !c.tile;
+    if (reveal) { drawAnswer({ out32: c.out32, R: c.R, ctx: c.ctx, img: c.img, W: W, H: H, hs: 1, k: plan.k }, M, plan.strip); return; }
     rasterize(c.R, model, M, fit.s, fit.s, settings.showH, 3.5 / fit.s, fit.dy);
-    if (reveal) { paintModel(c.out32, c.R, STAGE_BG, 0, fit.Rd); c.ctx.putImageData(c.img, 0, 0); return; }
     if (c.twinkle && !c.tile) c.tex = twinkleTexture(first ? 0 : c.twinkle);
     const sep = stereogram(c.out32, c.R, {
       flow: settings.flow && !shimmer ? flowFor(stereoBackgroundSep(2 * plan.strip, DEPTH, crossed, c.os), plan.strip, c.phase0 + 2 * angle) : null,
