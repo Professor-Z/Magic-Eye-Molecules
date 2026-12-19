@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Molecule stereogram</title>
-<meta name="claude:search" content="Draw an organic molecule as a bond-line (skeletal) structure and the page turns it into an animated random-dot autostereogram, a Magic Eye style hidden 3D picture, of the rotating ball-and-stick model. Includes a ChemDraw-like sketcher with rings, wedge and hash bonds, charges and examples, a 3D preview, random-dot patterns or your own picture as the pattern, parallel or cross-eyed viewing, a full-window view and export of a looping 360 degree animated GIF. Chemistry teaching tool, single page, light and dark themes.">
+<meta name="claude:search" content="Draw an organic molecule as a bond-line (skeletal) structure and the page turns it into an animated random-dot autostereogram, a Magic Eye style hidden 3D picture, of the rotating ball-and-stick model. Includes a ChemDraw-like sketcher with rings, wedge and hash bonds, charges and examples, a 3D preview, random-dot patterns, built-in polarized-light micrographs of crystals and liquid crystals, fractal and kaleidoscope patterns drawn by the page, or your own pictures as the pattern, parallel or cross-eyed viewing, a full-window view, and export of a looping movie of one full turn or a still image. Chemistry teaching tool, single page, light and dark themes.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
@@ -152,13 +152,18 @@ kbd{font:500 .78rem var(--mono);border:1px solid var(--line);border-radius:4px;p
 .stereo-stage.max:not(.awake){cursor:none}
 .max-bar .btn{background:#10161a;color:#e8eef0;border-color:#3a464c}
 html.max-open{overflow:hidden}
-.gif-panel{border:1px solid var(--line);border-radius:10px;padding:14px;display:flex;flex-direction:column;gap:10px}
-.gif-panel[hidden],#gif-result[hidden]{display:none}
-.gif-opts{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:end}
-.gif-opts .btns{display:flex;flex-wrap:wrap;gap:8px}
-#gif-progress{width:100%;height:8px;accent-color:var(--accent)}
-#gif-result{display:flex;flex-direction:column;gap:10px}
-#gif-preview{display:block;max-width:100%;height:auto;border-radius:8px;background:var(--stage)}
+.xp-panel{border:1px solid var(--line);border-radius:10px;padding:14px;display:flex;flex-direction:column;gap:10px}
+.xp-panel[hidden],#xp-result[hidden],#xp-status:empty{display:none}
+.xp-top{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:start;justify-content:space-between}
+.xp-top p{margin:0;flex:1 1 320px;max-width:76ch}
+.xp-top .btns{display:flex;flex-wrap:wrap;gap:8px}
+#xp-status{margin:0}
+#xp-progress{width:100%;height:8px;accent-color:var(--accent)}
+#xp-result{display:flex;flex-direction:column;gap:10px}
+#xp-video{display:block;max-width:100%;height:auto;border-radius:8px;background:var(--stage)}
+.max-note{align-self:center;font-size:.85rem;color:#fff;background:rgba(13,17,23,.78);padding:4px 10px;border-radius:999px}
+.max-note:empty{display:none}
+.stereo-stage.max.busy .max-bar{opacity:1;pointer-events:auto}
 .btn:disabled{opacity:.5;cursor:default}
 #stereo{display:block;width:100%;aspect-ratio:2.15/1;min-height:260px;max-height:520px;cursor:grab;touch-action:pan-y}
 #stereo.grabbing,#model.grabbing{cursor:grabbing}
@@ -175,8 +180,13 @@ html.max-open{overflow:hidden}
 .btn:hover{border-color:var(--accent)}
 .btn.primary{border-color:var(--accent);color:var(--accent)}
 .btn[aria-pressed="true"].primary{background:var(--accent);color:var(--accent-ink)}
-.sliders{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);align-items:end;gap:10px 22px;flex-basis:100%}
-@media (max-width:720px){.sliders{grid-auto-flow:row;grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* every line of controls sits centred in the panel, whatever the window width */
+.sliders{display:flex;flex-wrap:wrap;justify-content:center;align-items:end;gap:10px 22px;flex-basis:100%}
+.sliders .slider{flex:0 1 calc((100% - 44px)/3);min-width:0}
+@media (max-width:720px){.sliders .slider{flex-basis:calc((100% - 22px)/2)}}
+.controls,.controls .patterns,.controls .group>div{justify-content:center}
+.controls .group{align-items:center}
+.controls #pat-note{text-align:center}
 .slider label{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 8px;font-size:.86rem}
 .slider output{font:400 .78rem var(--mono);color:var(--muted);font-variant-numeric:tabular-nums}
 .slider input{width:100%;accent-color:var(--accent);margin:4px 0 0}
@@ -188,11 +198,16 @@ html.max-open{overflow:hidden}
 .pat[hidden]{display:none}
 #pat-dots{background:repeating-conic-gradient(#0d1117 0% 25%,#f2f4f3 0% 50%) 0 0/6px 6px}
 .wide{flex-basis:100%}
-.controls.picture .dots-only,.controls:not(.picture) .picture-only,.controls.shimmering .still-only{display:none}
-.instructions{border-top:1px solid var(--line);padding-top:18px;display:flex;flex-direction:column;gap:14px}
+.controls.picture .dots-only,.controls:not(.picture) .picture-only{display:none}
+.instructions{border-top:1px solid var(--line);padding-top:14px}
+.instructions summary{cursor:pointer;width:max-content;max-width:100%;padding:4px 6px 4px 2px;border-radius:6px}
+.instructions summary:hover{color:var(--accent)}
+.instructions summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.instructions summary h3{display:inline;margin:0 0 0 4px}
+.instructions-body{display:flex;flex-direction:column;gap:14px;padding-top:14px}
 .instructions h3{font-size:1.2rem;font-weight:600;letter-spacing:-.01em}
 .instructions h4{font:500 .7rem/1 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:0 0 8px}
-.instructions ol{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:5px;font-size:.93rem;max-width:68ch}
+.instructions ol{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:5px;font-size:.93rem}
 .instructions dl{margin:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:12px 32px;font-size:.92rem}
 .instructions dt{font-weight:600}
 .instructions dd{margin:2px 0 0;color:var(--muted)}
@@ -200,33 +215,33 @@ html.max-open{overflow:hidden}
 <section class="card" aria-labelledby="h-stereo">
   <div class="card-head stereo-head"><span class="step">3</span><h2 id="h-stereo">Find it in the dots</h2><span class="spacer"></span>
     <button class="btn" id="maximize" title="Fill the window with the stereogram">Maximize</button>
-    <button class="btn" id="gif-open" aria-expanded="false" aria-controls="gif-panel">Export GIF</button>
+    <button class="btn" id="xp-open" aria-expanded="false" aria-controls="xp-panel">Export image</button>
     <p id="view-hint">Look through the screen, as if at something far behind it, until the two white dots become three.</p></div>
   <div class="stereo-stage" id="stereo-stage">
     <canvas id="stereo" tabindex="0" aria-label="Animated random-dot stereogram hiding the rotating molecule. Drag or use the arrow keys to turn the molecule."></canvas>
     <div class="max-bar" id="max-bar">
-      <button class="btn" id="max-play">Pause spin</button>
+      <span class="max-note" id="max-note" role="status"></span>
+      <button class="btn" id="max-play">Spin</button>
+      <button class="btn" id="max-export">Save image</button>
+      <button class="btn" id="max-save" hidden>Save movie</button>
       <button class="btn" id="max-exit" title="Esc also exits">Exit full view</button>
     </div>
   </div>
   <p class="fine turn-hint">Drag the picture to turn the molecule yourself, or click it and use the arrow keys.</p>
-  <div class="gif-panel" id="gif-panel" hidden>
-    <div class="gif-opts">
-      <div class="group"><span>Width</span>
-        <select id="gif-width" class="pick"><option value="480">480 px</option><option value="640" selected>640 px</option><option value="800">800 px</option><option value="960">960 px</option><option value="1280">1280 px</option></select></div>
-      <div class="group"><span>Frames in one turn</span>
-        <select id="gif-frames" class="pick"><option value="36">36 (10&deg; steps)</option><option value="60">60 (6&deg; steps)</option><option value="90" selected>90 (4&deg; steps)</option><option value="120">120 (3&deg; steps)</option><option value="180">180 (2&deg; steps)</option></select></div>
+  <div class="xp-panel" id="xp-panel" hidden>
+    <div class="xp-top">
+      <p class="fine" id="xp-info"></p>
       <div class="btns">
-        <button class="btn primary" id="gif-make">Make GIF</button>
-        <button class="btn" id="gif-cancel" hidden>Cancel</button>
-        <button class="btn" id="gif-close">Close</button>
+        <button class="btn primary" id="xp-go">Save image</button>
+        <button class="btn" id="xp-cancel" hidden>Cancel</button>
+        <button class="btn" id="xp-close">Close</button>
       </div>
     </div>
-    <p class="fine" id="gif-info">The GIF is one full 360&deg; turn that loops forever.</p>
-    <progress id="gif-progress" max="1" value="0" hidden aria-label="GIF export progress"></progress>
-    <div id="gif-result" hidden>
-      <img id="gif-preview" alt="Preview of the exported animated stereogram">
-      <div class="row"><button class="btn primary" id="gif-save">Save GIF</button><span class="fine" id="gif-status" role="status"></span></div>
+    <progress id="xp-progress" max="1" value="0" hidden aria-label="Movie export progress"></progress>
+    <p class="fine" id="xp-status" role="status"></p>
+    <div id="xp-result" hidden>
+      <video id="xp-video" controls loop muted playsinline aria-label="Preview of the exported movie"></video>
+      <div class="row"><button class="btn primary" id="xp-save">Save movie</button></div>
     </div>
   </div>
   <div class="panel">
@@ -234,9 +249,8 @@ html.max-open{overflow:hidden}
       <div class="group wide"><span>Pattern</span>
         <div class="patterns" id="patterns">
           <button class="pat" id="pat-dots" data-pattern="dots" aria-pressed="true" title="Random dots" aria-label="Pattern: random dots"></button>
-          <button class="pat" id="pat-custom" data-pattern="custom" aria-pressed="false" title="Your own picture" aria-label="Pattern: your own picture" hidden></button>
-          <button class="btn" id="pat-upload">Use your own picture</button>
-          <input type="file" id="pat-file" accept="image/*" hidden>
+          <button class="btn" id="pat-upload">Add your own pictures</button>
+          <input type="file" id="pat-file" accept="image/*" multiple hidden>
         </div>
         <p class="fine" id="pat-note" role="status"></p>
       </div>
@@ -246,28 +260,50 @@ html.max-open{overflow:hidden}
       </div></div>
       <div class="group dots-only"><span>Dots</span><div class="seg">
         <button id="dots-shimmer" data-dots="shimmer" aria-pressed="false">Shimmering</button>
+        <button id="dots-twinkle" data-dots="twinkle" aria-pressed="false">Twinkling</button>
         <button id="dots-frozen" data-dots="frozen" aria-pressed="true">Frozen</button>
       </div></div>
       <div class="group dots-only"><span>Colors</span><div class="seg">
         <button id="pal-ink" data-palette="ink" aria-pressed="false"><i class="sw" style="background:linear-gradient(90deg,#0d1117 50%,#f2f4f3 50%)"></i>Ink</button>
         <button id="pal-confetti" data-palette="confetti" aria-pressed="true"><i class="sw" style="background:conic-gradient(#f2aa4c,#e94f37,#3f88c5,#44bba4,#f2aa4c)"></i>Confetti</button>
         <button id="pal-sea" data-palette="sea" aria-pressed="false"><i class="sw" style="background:linear-gradient(90deg,#1167b1 50%,#d0efff 50%)"></i>Sea</button>
+        <button id="pal-fire" data-palette="fire" aria-pressed="false"><i class="sw" style="background:linear-gradient(90deg,#d9340b 50%,#ffc531 50%)"></i>Fire</button>
+        <button id="pal-forest" data-palette="forest" aria-pressed="false"><i class="sw" style="background:linear-gradient(90deg,#0a7d33 50%,#7df25c 50%)"></i>Forest</button>
+        <button id="pal-aurora" data-palette="aurora" aria-pressed="false"><i class="sw" style="background:linear-gradient(90deg,#19b79a 50%,#8a4fd8 50%)"></i>Aurora</button>
+        <button id="pal-sunset" data-palette="sunset" aria-pressed="false"><i class="sw" style="background:linear-gradient(90deg,#7b2869 50%,#ff8a5c 50%)"></i>Sunset</button>
+      </div></div>
+      <div class="group picture-only"><span>Picture</span><div class="seg">
+        <button id="pic-shimmer" data-picmotion="shimmer" aria-pressed="false">Shimmering</button>
+        <button id="pic-drift" data-picmotion="drift" aria-pressed="false">Drifting</button>
+        <button id="pic-still" data-picmotion="still" aria-pressed="true">Still</button>
       </div></div>
       <div class="group"><span>Motion and answer</span><div>
-        <button class="btn" id="play" aria-pressed="true">Pause spin</button>
+        <button class="btn" id="play" aria-pressed="false">Spin</button>
         <button class="btn primary" id="reveal" aria-pressed="false">Show the answer</button>
       </div></div>
+      <div class="group"><span>Background shape</span><div class="seg">
+        <button id="relief-flat" data-relief="flat" aria-pressed="true">Flat</button>
+        <button id="relief-waves" data-relief="waves" aria-pressed="false">Waves</button>
+        <button id="relief-ripples" data-relief="ripples" aria-pressed="false">Ripples</button>
+        <button id="relief-bumps" data-relief="bumps" aria-pressed="false">Bumps</button>
+      </div></div>
+      <div class="group"><span>Background motion</span><div>
+        <label class="check" style="height:36px"><input type="checkbox" id="flow" checked> Flow while turning</label>
+      </div></div>
       <div class="sliders">
-        <div class="slider"><label for="speed">Spin speed <output id="speed-out" for="speed"></output></label><input type="range" id="speed" min="0.2" max="2" step="0.05" value="0.2"></div>
-        <div class="slider"><label for="depth">Depth <output id="depth-out" for="depth"></output></label><input type="range" id="depth" min="0.2" max="0.5" step="0.01" value="0.5"></div>
+        <div class="slider"><label for="speed">Spin speed <output id="speed-out" for="speed"></output></label><input type="range" id="speed" min="0" max="1" step="0.005" value="0.22"></div>
         <div class="slider"><label for="strip">Strip width <output id="strip-out" for="strip"></output></label><input type="range" id="strip" min="44" max="170" step="1" value="98"></div>
-        <div class="slider dots-only"><label for="dot">Dot size <output id="dot-out" for="dot"></output></label><input type="range" id="dot" min="1" max="4" step="1" value="1"></div>
-        <div class="slider still-only"><label for="fade">Echo fade <output id="fade-out" for="fade"></output></label><input type="range" id="fade" min="0" max="0.85" step="0.05" value="0.85"></div>
-        <div class="slider picture-only"><label for="zoom">Picture zoom <output id="zoom-out" for="zoom"></output></label><input type="range" id="zoom" min="1" max="4" step="0.25" value="1.5"></div>
+        <div class="slider dots-only"><label for="dot">Dot size <output id="dot-out" for="dot"></output></label><input type="range" id="dot" min="1" max="4" step="1" value="4"></div>
+        <div class="slider picture-only"><label for="zoom">Picture zoom <output id="zoom-out" for="zoom"></output></label><input type="range" id="zoom" min="1" max="4" step="0.25" value="1"></div>
+      </div>
+      <div class="sliders model-style">
+        <div class="slider"><label for="atom">Atom size <output id="atom-out" for="atom"></output></label><input type="range" id="atom" min="-0.15" max="1" step="0.05" value="0.05"></div>
+        <div class="slider"><label for="bond">Bond thickness <output id="bond-out" for="bond"></output></label><input type="range" id="bond" min="0.4" max="2.5" step="0.1" value="1.6"></div>
       </div>
     </div>
-    <div class="instructions" aria-labelledby="h-instructions">
-      <h3 id="h-instructions">Instructions</h3>
+    <details class="instructions" id="instructions">
+      <summary><h3 id="h-instructions">Instructions</h3></summary>
+      <div class="instructions-body">
       <div>
         <h4>How to see it</h4>
         <ol>
@@ -280,29 +316,34 @@ html.max-open{overflow:hidden}
       <div>
         <h4>Controls</h4>
         <dl>
-          <div><dt>Pattern</dt><dd>What the stereogram is drawn with: random dots, or a picture of your own (any image file; it stays in this browser tab). A picture repeats once per strip.</dd></div>
+          <div><dt>Pattern</dt><dd>What the stereogram is drawn with: random dots, one of the built-in polarized-light micrographs, one of six patterns that the page draws itself (a Mandelbrot set, a Julia set and four kaleidoscopes, three of them in pairs of complementary colors), or pictures of your own. Add your own pictures takes any number of image files at once; each gets a thumbnail in the row and stays selectable until the tab is closed or reloaded. They are not uploaded anywhere. A picture repeats once per strip, and the molecule shows as ripples in the repeats until your eyes lock in.</dd></div>
           <div><dt>Viewing</dt><dd>Parallel is for looking through the screen, Cross-eyed for crossing your eyes in front of it. With the wrong one the molecule sinks into the page instead of rising. Use Cross-eyed on a projector, where the strips are too wide for parallel viewing.</dd></div>
-          <div><dt>Dots</dt><dd>Shimmering redraws the dots every frame, so nothing shows until your eyes lock in. Frozen keeps one set of dots, which is steadier to hold but ripples as the molecule turns. Dot patterns only.</dd></div>
-          <div><dt>Colors</dt><dd>The dot colors: Ink, Confetti or Sea. The depth is identical in all three. Ink gives the smallest GIF files.</dd></div>
-          <div><dt>Pause spin</dt><dd>Stops and restarts the rotation. A still picture is the easiest one to lock onto.</dd></div>
+          <div><dt>Dots</dt><dd>Shimmering redraws every dot each frame, so nothing shows until your eyes lock in. Twinkling redraws a few dots each frame, a calmer picture that still masks most of the rippling beside the molecule as it turns. Frozen keeps one set of dots: the steadiest to hold, with the ripples visible while it turns. Dot patterns only.</dd></div>
+          <div><dt>Picture</dt><dd>How a picture pattern behaves over time. Still holds it in place. Drifting slides the picture steadily through the strips. Shimmering throws it to a new place on every frame, the picture version of shimmering dots: a strong flicker, in which only the molecule holds still once your eyes lock in. Both move every row at once and leave the depth alone. Picture patterns only.</dd></div>
+          <div><dt>Colors</dt><dd>The dot colors: Ink, Confetti, Sea, Fire, Forest, Aurora or Sunset. The depth is identical in all of them.</dd></div>
+          <div><dt>Spin</dt><dd>Starts and pauses the rotation. The page opens paused, because a still picture is the easiest one to lock onto.</dd></div>
           <div><dt>Show the answer</dt><dd>Swaps the stereogram for the plain 3D model, so you can check what you should be seeing. Press it again to go back.</dd></div>
-          <div><dt>Spin speed</dt><dd>How long one full turn takes. It also sets the length of an exported GIF.</dd></div>
-          <div><dt>Depth</dt><dd>How far the molecule stands out from the background. Deep is more dramatic, shallow is easier to hold.</dd></div>
+          <div><dt>Background shape</dt><dd>What lies behind the molecule in depth. Flat is a plain sheet. Waves are long rolling swells, Ripples are rings spreading from the middle, and Bumps are an egg-box of hills and hollows. A shaped background reshapes the pattern everywhere, not only beside the molecule, and takes about a fifth of the depth range away from the molecule.</dd></div>
+          <div><dt>Flow while turning</dt><dd>Depth is carried by sideways shifts only, so on a flat background a turning molecule disturbs the pattern only in its own rows, to its left and right. With this on, the whole pattern ripples gently as the molecule turns, above and below it too, and a shaped background rolls along with it. Copies of the molecule's outline to its left and right remain: no stereogram can avoid those. It has no effect on a flat background of shimmering dots.</dd></div>
+          <div><dt>Spin speed</dt><dd>How long one full turn takes, from 60 seconds down to 3. It also sets the length of an exported movie.</dd></div>
           <div><dt>Strip width</dt><dd>The distance between repeats, which is how far apart your eyes have to aim. Narrower is easier. For parallel viewing it must be smaller on screen than the gap between your pupils, about 6 cm.</dd></div>
-          <div><dt>Dot size</dt><dd>The size of each dot. Larger dots read better from a distance but give a coarser molecule. Dot patterns only.</dd></div>
-          <div><dt>Echo fade</dt><dd>Shown with frozen dots or a picture. Softens the copies of the molecule&rsquo;s outline that repeat in the neighboring strips. Off gives the exact, classic stereogram.</dd></div>
-          <div><dt>Picture zoom</dt><dd>Shown with your own picture. Sets how much of it each strip shows: 1&times; is the full width, higher values zoom in on the middle.</dd></div>
+          <div><dt>Dot size</dt><dd>The size of each dot, from 1 to 4 px; it starts at 4. Larger dots read better from a distance and make far smaller movies, but give a coarser molecule. Dot patterns only.</dd></div>
+          <div><dt>Picture zoom</dt><dd>Shown with picture patterns. Sets how much of the picture each strip shows: 1&times; is the full width, higher values zoom in on the middle.</dd></div>
+          <div><dt>Atom size</dt><dd>The radius of the spheres, in the 3D model and the stereogram alike. At the left they are small balls on sticks. Toward the right they grow to each element&rsquo;s van der Waals radius, which gives a space-filling model with the bonds hidden inside.</dd></div>
+          <div><dt>Bond thickness</dt><dd>The radius of the sticks, independent of atom size. Thicker bonds are easier to pick out in the stereogram.</dd></div>
           <div><dt>Turning by hand</dt><dd>Drag the stereogram or the 3D model, or click either one and use the arrow keys (hold Shift for bigger steps). Reset view, under the model, returns to the starting position.</dd></div>
           <div><dt>Show hydrogens</dt><dd>Under the 3D model. Hides or shows hydrogen atoms in both the model and the stereogram. Hiding them makes large molecules easier to read.</dd></div>
           <div><dt>Maximize</dt><dd>Fills the window, or the whole screen where the browser allows it, with the stereogram. Move the mouse for Pause spin and Exit. Esc exits and Space pauses.</dd></div>
-          <div><dt>Export GIF</dt><dd>Saves one full 360&deg; turn as a looping animated GIF with the current settings. Choose the width and the number of frames, and show the GIF at its exported size so the depth survives.</dd></div>
+          <div><dt>Export movie / Export image</dt><dd>While the molecule is spinning this makes a movie (MP4) of one full turn, as long as the Spin speed says: 60 seconds at 60 s per turn. It ends where it begins, so a player set to repeat shows an endless spin. While the spin is paused it saves a PNG image of the current view instead. Both are the size of the picture in the window, so maximize first for a full-window export. Show them at that size so the depth survives.</dd></div>
         </dl>
       </div>
-    </div>
+      </div>
+    </details>
   </div>
 </section>
 
 </div>
+<script src="patterns.js"></script>
 <script>
 /* ============================================================
    CHEMISTRY ENGINE
@@ -950,6 +991,11 @@ const PRESETS = [{"key":"cyclohexane","name":"Cyclohexane","group":"Basics","ato
 'use strict';
 
 const STICK = { 1: { r: 0.14, off: [0] }, 2: { r: 0.105, off: [-0.19, 0.19] }, 3: { r: 0.085, off: [-0.25, 0, 0.25] } };
+/* How the model is drawn. atom: 0 gives ball-and-stick balls, 1 gives full van der Waals spheres
+   (a space-filling model), values between blend the two, negative values shrink the balls.
+   bond: multiplier on the stick radius. */
+const STYLE = { atom: 0, bond: 1 };
+function atomRadius(el) { const e = ELEMENTS[el]; return Math.max(0.08, e.ball + STYLE.atom * (e.rvdw - e.ball)); }
 const LIGHT = (function () { const l = [-0.45, 0.55, 0.7], n = Math.hypot(l[0], l[1], l[2]); return [l[0] / n, l[1] / n, l[2] / n]; })();
 const Z_EMPTY = -1e9;
 
@@ -979,21 +1025,28 @@ function orthonormalize(m) {
 }
 
 /* Half-extents of the model once it spins about the vertical axis. */
-function modelExtents(model, Q, showH) {
-  let rxz = 0.6, ry = 0.6;
+/* tilt (optional): the view's tilt about the horizontal axis. With it, top and bottom are the highest and
+   lowest the model reaches on screen anywhere in a full turn about the vertical axis, in angstroms. */
+function modelExtents(model, Q, showH, tilt) {
+  let rxz = 0.6, ry = 0.6, top = -1e9, bottom = 1e9;
+  const ct = Math.cos(tilt || 0), st = Math.abs(Math.sin(tilt || 0));
   for (let i = 0; i < model.atoms.length; i++) {
     const a = model.atoms[i];
     if (!showH && a.el === 'H') continue;
-    const p = matApply(Q, [a.x, a.y, a.z]), r = ELEMENTS[a.el].ball;
-    rxz = Math.max(rxz, Math.hypot(p[0], p[2]) + r);
+    const p = matApply(Q, [a.x, a.y, a.z]), r = atomRadius(a.el), rho = Math.hypot(p[0], p[2]);
+    rxz = Math.max(rxz, rho + r);
     ry = Math.max(ry, Math.abs(p[1]) + r);
+    top = Math.max(top, p[1] * ct + rho * st + r);
+    bottom = Math.min(bottom, p[1] * ct - rho * st - r);
   }
-  return { rxz: rxz, ry: ry };
+  if (top < bottom) { top = 0.6; bottom = -0.6; }
+  return { rxz: rxz, ry: ry, top: top, bottom: bottom };
 }
 
 /* Draw the model into raster R.
-   M: view rotation. sx, sy: pixels per angstrom (x may differ from y on high-density canvases). */
-function rasterize(R, model, M, sx, sy, showH) {
+   M: view rotation. sx, sy: pixels per angstrom (x may differ from y on high-density canvases).
+   minStick: smallest bond radius, in angstroms (optional). dy: move the model down by this many pixels (optional). */
+function rasterize(R, model, M, sx, sy, showH, minStick, dy) {
   const W = R.W, H = R.H, zb = R.z, sh = R.shade, cb = R.col;
   zb.fill(Z_EMPTY); cb.fill(0);
   const n = model.atoms.length;
@@ -1004,13 +1057,13 @@ function rasterize(R, model, M, sx, sy, showH) {
     P[3 * i + 1] = M[3] * a.x + M[4] * a.y + M[5] * a.z;
     P[3 * i + 2] = M[6] * a.x + M[7] * a.y + M[8] * a.z;
   }
-  const hw = W / 2, hh = H / 2;
+  const hw = W / 2, hh = H / 2 + (dy || 0);
 
   /* balls */
   for (let i = 0; i < n; i++) {
     const el = model.atoms[i].el;
     if (!showH && el === 'H') continue;
-    const r = ELEMENTS[el].ball, r2 = r * r, ci = ELEMENT_ORDER.indexOf(el) + 1;
+    const r = atomRadius(el), r2 = r * r, ci = ELEMENT_ORDER.indexOf(el) + 1;
     const cx = P[3 * i], cy = P[3 * i + 1], cz = P[3 * i + 2];
     const x0 = Math.max(0, Math.floor(hw + (cx - r) * sx)), x1 = Math.min(W - 1, Math.ceil(hw + (cx + r) * sx));
     const y0 = Math.max(0, Math.floor(hh - (cy + r) * sy)), y1 = Math.min(H - 1, Math.ceil(hh - (cy - r) * sy));
@@ -1037,7 +1090,8 @@ function rasterize(R, model, M, sx, sy, showH) {
     const ca = ELEMENT_ORDER.indexOf(ea) + 1, cbi = ELEMENT_ORDER.indexOf(eb) + 1;
     const pv = matApply(M, bd.perp);
     for (let s = 0; s < spec.off.length; s++) {
-      const o = spec.off[s], r = spec.r, r2 = r * r;
+      /* thicker sticks sit a little further apart in double and triple bonds; minStick keeps bonds from thinning away in small pictures */
+      const o = spec.off[s] * Math.sqrt(STYLE.bond), r = Math.max(spec.r * STYLE.bond, minStick || 0), r2 = r * r;
       const Ax = P[3 * bd.a] + pv[0] * o, Ay = P[3 * bd.a + 1] + pv[1] * o, Az = P[3 * bd.a + 2] + pv[2] * o;
       const Bx = P[3 * bd.b] + pv[0] * o, By = P[3 * bd.b + 1] + pv[1] * o, Bz = P[3 * bd.b + 2] + pv[2] * o;
       let dx = Bx - Ax, dy = By - Ay, dz = Bz - Az;
@@ -1094,168 +1148,182 @@ function paintModel(out32, R, bg32, zMid, zHalf) {
    simply encodes the depth map upside down (1 - z).
    ------------------------------------------------------------ */
 function stereoSeparation(z, E, mu) { return Math.round((1 - mu * z) * E / (2 - mu * z)); }
+function stereoSeparationExact(z, E, mu) { return (1 - mu * z) * E / (2 - mu * z); }
+/* The stereogram is worked out on a grid `os` times finer than the picture and then averaged down,
+   so a dot can sit a fraction of a pixel left or right. That gives curved surfaces more depth steps. */
+function stereoBackgroundSep(E, mu, crossed, os) { return stereoSeparation(crossed ? 1 : 0, E * (os || 1), mu); }
+/* Separations are whole grid steps. Each row rounds at a different threshold, so the rounding steps
+   do not line up from row to row and a sphere reads as a curve instead of a stack of terraces. */
+function stereoRowThreshold(y, phase) { const t = y * 0.6180339887 + (phase || 0); return t - Math.floor(t); }
+function stereoDiffLut(E, mu, crossed) {          // exact separation relative to the background, per depth level
+  const lut = new Float32Array(1025), bg = stereoSeparationExact(crossed ? 1 : 0, E, mu);
+  for (let i = 0; i <= 1024; i++) lut[i] = stereoSeparationExact(i / 1024, E, mu) - bg;
+  lut[crossed ? 1024 : 0] = 0;
+  return lut;
+}
 
 function stereogram(out32, R, o) {
-  /* o: { E, mu, crossed, zMid, zHalf, zFloor, fade (0..1, optional),
-          dots:   tex (Uint32Array texW x texH, powers of two), texW, texH, ox, oy, dot, dotY
-          picture: tile (Uint32Array tileW x tileH, tileW = the background separation), tileW, tileH } */
+  /* o: { E (in picture pixels), mu, crossed, zMid, zHalf, zFloor, fade (0..1), pick (fade by choosing, for dots), os (oversampling, default 1), phase,
+          flow: { ampX (grid steps), ampY (rows), phase (radians) } to ripple the whole pattern, optional,
+          relief: { kind ('waves' | 'ripples' | 'bumps'), amp (depth, 0..1), lx (wavelength in picture pixels), ly (in rows), phase (radians) }
+                  to shape the background instead of leaving it flat, optional. Keep zFloor above amp so the model stays in front.
+          dots:   tex (Uint32Array texW x texH, powers of two), texW, texH, ox, oy, dot (picture pixels), dotY
+          picture: tile (Uint32Array tileW x tileH, tileW = stereoBackgroundSep(...)), tileW, tileH,
+                   tileOX, tileOY (shift the picture inside its strip by this many grid steps and rows, optional) }
+     Returns the background separation in picture pixels. */
   const W = R.W, H = R.H, zb = R.z;
-  const E = o.E, mu = o.mu, crossed = !!o.crossed;
+  const os = o.os || 1, Wv = W * os, E = o.E * os, mu = o.mu, crossed = !!o.crossed;
   const S = stereogram;
-  if (!S._same || S._same.length !== W) {
-    S._same = new Int32Array(W); S._zr = new Float32Array(W); S._hid = new Uint8Array(W);
-    S._root = new Int32Array(W); S._best = new Int32Array(W); S._bestD = new Int32Array(W);
-    S._clean = new Uint32Array(W); S._flat = new Uint8Array(W); S._done = new Uint8Array(W);
+  if (!S._same || S._same.length !== Wv) {
+    S._same = new Int32Array(Wv); S._zr = new Float32Array(Wv); S._hid = new Uint8Array(Wv);
+    S._root = new Int32Array(Wv); S._best = new Int32Array(Wv); S._bestD = new Int32Array(Wv);
+    S._clean = new Uint32Array(Wv); S._flat = new Uint8Array(Wv); S._done = new Uint8Array(Wv); S._line = new Uint32Array(Wv);
+    S._sv = new Int32Array(Wv);
   }
-  if (!S._lut || S._E !== E || S._mu !== mu) {
-    S._lut = new Int32Array(1025); S._E = E; S._mu = mu;
-    for (let i = 0; i <= 1024; i++) S._lut[i] = stereoSeparation(i / 1024, E, mu);
+  if (!S._lut || S._E !== E || S._mu !== mu || S._crossed !== crossed) {
+    S._lut = stereoDiffLut(E, mu, crossed); S._E = E; S._mu = mu; S._crossed = crossed;
   }
   const same = S._same, zr = S._zr, hid = S._hid, lut = S._lut, root = S._root, best = S._best, bestD = S._bestD;
-  const clean = S._clean, flat = S._flat, done = S._done;
-  const tex = o.tex, texW = o.texW, tmx = o.texW - 1, tmy = o.texH - 1, dsx = o.dot, dsy = o.dotY, ox = o.ox, oy = o.oy;
+  const clean = S._clean, flat = S._flat, done = S._done, line = S._line, sv = S._sv;
+  const tex = o.tex, texW = o.texW, tmx = o.texW - 1, tmy = o.texH - 1, dsx = o.dot * os, dsy = o.dotY, ox = o.ox, oy = o.oy;
   const tile = o.tile || null, tw = o.tileW, th = o.tileH;
   const zScale = (1 - o.zFloor) / (2 * o.zHalf), zBase = o.zFloor + (o.zHalf - o.zMid) * zScale;
-  const bgSep = lut[crossed ? 1024 : 0];
-  /* A point is hidden from one eye when a nearer surface cuts its line of sight.
-     Lines of sight rise by about this much depth per pixel sideways. */
-  const slope = 2 * (2 - mu * 0.5) / (mu * E);
-  /* The undisturbed pattern repeats every bgSep pixels, anchored on the centre column. Every group of
+  const bgSep = stereoBackgroundSep(o.E, mu, crossed, os), bgZ = crossed ? 1 : 0;
+  /* Nearer surfaces have smaller separations when viewed parallel, larger ones when viewed cross-eyed. */
+  const near = crossed ? 1 : -1;
+  /* The undisturbed pattern repeats every bgSep steps, anchored on the centre column. Every group of
      linked pixels starts from the undisturbed colour at its member nearest the centre, so the pattern's
      distortion spreads evenly to both sides instead of piling up on one. */
-  const cx = W >> 1, base = cx - (bgSep >> 1);
+  const cx = Wv >> 1, base = cx - (bgSep >> 1);
   if (!S._strip || S._strip.length < bgSep) S._strip = new Uint32Array(bgSep + 8);
   const strip = S._strip, m0 = ((-base) % bgSep + bgSep) % bgSep;
-  const txo = tile ? ((tw >> 1) - cx % tw + tw) % tw : 0;      // puts the middle of the picture on the centre column
+  const toy = tile ? (((o.tileOY | 0) % th) + th) % th : 0;
+  const txo = tile ? ((((tw >> 1) - cx % tw + (o.tileOX | 0)) % tw) + tw) % tw : 0;      // puts the middle of the picture on the centre column, then shifts it
   /* Echo fade. A plain stereogram copies the molecule's imprint into every strip out to both edges.
-     With keep < 1, each copy between two flat-background pixels is mixed back toward the undisturbed
-     pattern, so the echoes die away with distance. Copies that encode the molecule itself stay exact. */
-  const keep = 1 - Math.max(0, Math.min(1, o.fade || 0)), fading = keep < 1;
-  function mix(c, t) {                            // keep of c, the rest of t, per channel
+     With keep < 1, each copy between two flat-background pixels is pulled back toward the undisturbed
+     pattern, so the echoes die away with distance. Copies that encode the molecule itself stay exact.
+     Pictures are blended. Dots are chosen instead: each dot keeps the echo with probability `keep` and
+     otherwise takes the clean dot, so faded areas stay as crisp as the rest and do not look washed out. */
+  const keep = 1 - Math.max(0, Math.min(1, o.fade || 0)), fading = keep < 1, pick = !!o.pick;
+  if (!S._noise) { const r = mulberry32(99); S._noise = new Float32Array(4096); for (let i = 0; i < 4096; i++) S._noise[i] = r(); }
+  const noise = S._noise;
+  let nrow = 0;
+  function mix(c, t, x) {
     if (c === t) return c;
+    if (pick) return noise[nrow | (((x / dsx) | 0) & 63)] < keep ? c : t;
     const u = 1 - keep;
     return (0xff000000 | (((c & 255) * keep + (t & 255) * u + 0.5) | 0) | (((((c >> 8) & 255) * keep + ((t >> 8) & 255) * u + 0.5) | 0) << 8) |
       (((((c >> 16) & 255) * keep + ((t >> 16) & 255) * u + 0.5) | 0) << 16)) >>> 0;
   }
 
+  /* Flow. The undisturbed pattern may itself be gently rippled, by an amount that changes with flow.phase.
+     The ripple repeats exactly every bgSep steps along a row, so the background stays flat in depth, but
+     the pattern now moves everywhere when the phase advances, not only in the rows the molecule occupies. */
+  const flow = o.flow || null;
+  if (!S._sin) { S._sin = new Float32Array(4096); for (let i = 0; i < 4096; i++) S._sin[i] = Math.sin(i * Math.PI / 2048); }
+  const sinT = S._sin, fp = flow ? Math.round(flow.phase * 4096 / (2 * Math.PI)) : 0, fk = 4096 / bgSep;
+  const fax = flow ? flow.ampX / 1.6 : 0, fay = flow ? flow.ampY : 0;
+
+  /* Relief. The background can be a rolling surface instead of a flat sheet. Its depth is part of the
+     scene like the model's, so the pattern is reshaped everywhere, and it moves when relief.phase advances. */
+  const rel = o.relief || null;
+  if (rel && (!S._rel || S._rel.length !== W)) S._rel = new Float32Array(W);
+  const relZ = S._rel, rp = rel ? Math.round(rel.phase * 4096 / (2 * Math.PI)) : 0;
+  const rkx = rel ? 4096 / rel.lx : 0, rky = rel ? 4096 / rel.ly : 0, ra = rel ? rel.amp / 2 : 0;
+
   for (let y = 0; y < H; y++) {
     const row = y * W;
     let any = false;
-    for (let x = 0; x < W; x++) {
+    if (rel) {
+      any = true;
+      if (rel.kind === 'ripples') {               // rings spreading from the middle
+        const dy = (y - H / 2) / rel.ly, dy2 = dy * dy;
+        for (let x = 0; x < W; x++) { const dx = (x - W / 2) / rel.lx; relZ[x] = ra + ra * sinT[(Math.round(Math.sqrt(dx * dx + dy2) * 4096) - rp) & 4095]; }
+      } else if (rel.kind === 'bumps') {          // an egg-box of hills and hollows, drifting sideways
+        const sy = sinT[Math.round(y * rky) & 4095];
+        for (let x = 0; x < W; x++) relZ[x] = ra + ra * sy * sinT[(Math.round(x * rkx) + rp) & 4095];
+      } else {                                    // long swells rolling down the picture, with a slow sideways wobble
+        const yp = y * rky + rp;
+        for (let x = 0; x < W; x++) relZ[x] = ra + ra * sinT[Math.round(yp + 740 * sinT[(Math.round(x * rkx * 0.5) - rp) & 4095]) & 4095];
+      }
+    }
+    for (let x = 0, v = 0; x < W; x++) {
       const zz = zb[row + x];
-      let z = 0;
+      let z = rel ? relZ[x] : 0;
       if (zz !== Z_EMPTY) { z = zBase + zz * zScale; z = z < 0 ? 0 : z > 1 ? 1 : z; any = true; }
-      zr[x] = crossed ? 1 - z : z;
+      if (crossed) z = 1 - z;
+      for (let k = 0; k < os; k++) zr[v++] = z;
     }
-    const trow = tile ? (y % th) * tw : ((((y / dsy) | 0) + oy) & tmy) * texW;
+    const trow = tile ? ((y + toy) % th) * tw : ((((y / dsy) | 0) + oy) & tmy) * texW;
+    nrow = (((y / (dsy || 1)) | 0) & 63) << 6;
     /* the undisturbed pattern for this row: one strip, repeated */
-    if (tile) for (let m = 0; m < bgSep; m++) strip[m] = tile[trow + (base + m + txo) % tw];
+    if (flow) {
+      for (let m = 0; m < bgSep; m++) {
+        const u = (m * fk) | 0;
+        const dx = fax * (sinT[(u + y * 13 + fp) & 4095] + 0.6 * sinT[(2 * u - y * 9 + 2 * fp + 1000) & 4095]);
+        const yy = y + Math.round(fay * sinT[(u + y * 11 - fp + 500) & 4095]);
+        let mm = (m + Math.round(dx)) % bgSep; if (mm < 0) mm += bgSep;
+        strip[m] = tile ? tile[((((yy + toy) % th) + th) % th) * tw + (base + mm + txo) % tw]
+          : tex[((((yy / dsy) | 0) + oy) & tmy) * texW + (((((base + mm) / dsx) | 0) + ox) & tmx)];
+      }
+    } else if (tile) for (let m = 0; m < bgSep; m++) strip[m] = tile[trow + (base + m + txo) % tw];
     else for (let m = 0; m < bgSep; m++) strip[m] = tex[trow + (((((base + m) / dsx) | 0) + ox) & tmx)];
-    for (let x = 0, m = m0; x < W; x++) { clean[x] = strip[m]; if (++m === bgSep) m = 0; }
-    if (!any) { out32.set(clean, row); continue; }
-    {                                             // hidden-surface pass, one sweep from each side
-      let m = -1e9;
-      for (let x = 0; x < W; x++) { const v = zr[x] + slope * x; hid[x] = m >= v ? 1 : 0; if (v > m) m = v; }
-      m = -1e9;
-      for (let x = W - 1; x >= 0; x--) { const v = zr[x] - slope * x; if (m >= v) hid[x] = 1; if (v > m) m = v; }
-    }
-    for (let x = 0; x < W; x++) { same[x] = x; flat[x] = 0; done[x] = 0; }
-    for (let x = 0; x < W; x++) {
-      if (hid[x]) continue;
-      const s = lut[(zr[x] * 1024) | 0];
-      let left = x - ((s + (s & y & 1)) >> 1), right = left + s;
-      if (left < 0 || right >= W) continue;
-      let l = same[left];
-      while (l !== left && l !== right) {
-        if (l < right) left = l; else { left = right; right = l; }
-        l = same[left];
+    for (let x = 0, m = m0; x < Wv; x++) { clean[x] = strip[m]; if (++m === bgSep) m = 0; }
+    let src = clean;
+    if (any) {
+      src = line;
+      const ty = stereoRowThreshold(y, o.phase);
+      /* Each pixel's separation in whole grid steps, and the hidden-surface test. A point t steps away
+         hides this one from one eye when its separation is nearer by 2t or more: that is where the eye's
+         line of sight to this point meets it. One sweep from each side. */
+      for (let x = 0, m = -1e9; x < Wv; x++) {
+        const z = zr[x], sx = z === bgZ ? bgSep : bgSep + Math.floor(lut[(z * 1024) | 0] + ty);
+        sv[x] = sx; same[x] = x; flat[x] = 0; done[x] = 0;
+        const v = near * sx + 2 * x; hid[x] = m >= v ? 1 : 0; if (v > m) m = v;
       }
-      same[left] = right;
-      flat[left] = fading && right - left === bgSep ? 1 : 0;       // a flat-background link: allowed to fade
-    }
-    for (let x = W - 1; x >= 0; x--) {            // links always point right, so this resolves each group's root
-      const sx = same[x];
-      if (sx === x) { root[x] = x; bestD[x] = 1 << 30; } else root[x] = root[sx];
-    }
-    for (let x = 0; x < W; x++) {
-      const r = root[x], d = x > cx ? x - cx : cx - x;
-      if (d < bestD[r]) { bestD[r] = d; best[r] = x; }
-    }
-    for (let x = 0; x < W; x++) {                 // from each group's anchor rightward along its chain to the root
-      if (root[x] !== x) continue;
-      let q = best[x], c = clean[q];
-      out32[row + q] = c; done[q] = 1;
-      while (same[q] !== q) {
-        const p = same[q];
-        c = flat[q] ? mix(c, clean[p]) : c;
-        out32[row + p] = c; done[p] = 1; q = p;
+      for (let x = Wv - 1, m = -1e9; x >= 0; x--) { const v = near * sv[x] - 2 * x; if (m >= v) hid[x] = 1; if (v > m) m = v; }
+      for (let x = 0; x < Wv; x++) {
+        if (hid[x]) continue;
+        const s = sv[x];
+        let left = x - ((s + (s & y & 1)) >> 1), right = left + s;
+        if (left < 0 || right >= Wv) continue;
+        let l = same[left];
+        while (l !== left && l !== right) {
+          if (l < right) left = l; else { left = right; right = l; }
+          l = same[left];
+        }
+        same[left] = right;
+        flat[left] = fading && right - left === bgSep ? 1 : 0;     // a flat-background link: allowed to fade
+      }
+      for (let x = Wv - 1; x >= 0; x--) {         // links always point right: find each group's root and its member nearest the centre
+        const sx = same[x], d = x > cx ? x - cx : cx - x;
+        if (sx === x) { root[x] = x; bestD[x] = d; best[x] = x; }
+        else { const r = root[sx]; root[x] = r; if (d <= bestD[r]) { bestD[r] = d; best[r] = x; } }
+      }
+      for (let x = 0; x < Wv; x++) {              // from each group's anchor rightward along its chain to the root
+        if (root[x] !== x) continue;
+        let q = best[x], c = clean[q];
+        line[q] = c; done[q] = 1;
+        while (same[q] !== q) {
+          const p = same[q];
+          if (flat[q] && c !== clean[p]) c = mix(c, clean[p], p);
+          line[p] = c; done[p] = 1; q = p;
+        }
+      }
+      for (let x = Wv - 1; x >= 0; x--) {         // everything else hangs off a pixel to its right
+        if (done[x]) continue;
+        const c = line[same[x]];
+        line[x] = flat[x] && c !== clean[x] ? mix(c, clean[x], x) : c;
       }
     }
-    for (let x = W - 1; x >= 0; x--) {            // everything else hangs off a pixel to its right
-      if (done[x]) continue;
-      const c = out32[row + same[x]];
-      out32[row + x] = flat[x] ? mix(c, clean[x]) : c;
+    if (os === 1) { out32.set(Wv === W ? src.subarray(0, W) : src, row); continue; }
+    for (let x = 0, v = 0; x < W; x++) {          // average the fine grid down to picture pixels
+      let r = 0, g = 0, b = 0;
+      for (let k = 0; k < os; k++) { const p = src[v++]; r += p & 255; g += (p >> 8) & 255; b += (p >> 16) & 255; }
+      out32[row + x] = (0xff000000 | ((r / os + 0.5) | 0) | (((g / os + 0.5) | 0) << 8) | (((b / os + 0.5) | 0) << 16)) >>> 0;
     }
   }
-  return bgSep;
-}
-
-/* Cut an image's colours down to at most maxColours (median cut on a 15-bit histogram).
-   pix: Uint32Array of ABGR pixels. Returns { palette: [[r,g,b]...], index: Uint32Array }. */
-function quantizeColours(pix, maxColours) {
-  const N = 32768, count = new Uint32Array(N), sr = new Float64Array(N), sg = new Float64Array(N), sb = new Float64Array(N);
-  for (let i = 0; i < pix.length; i++) {
-    const p = pix[i], r = p & 255, g = (p >> 8) & 255, b = (p >> 16) & 255, k = ((r >> 3) << 10) | ((g >> 3) << 5) | (b >> 3);
-    count[k]++; sr[k] += r; sg[k] += g; sb[k] += b;
-  }
-  const bins = [];
-  for (let k = 0; k < N; k++) if (count[k]) bins.push(k);
-  const chan = [function (k) { return k >> 10; }, function (k) { return (k >> 5) & 31; }, function (k) { return k & 31; }];
-  function measure(list) {
-    const lo = [31, 31, 31], hi = [0, 0, 0]; let n = 0;
-    list.forEach(function (k) { n += count[k]; for (let c = 0; c < 3; c++) { const v = chan[c](k); if (v < lo[c]) lo[c] = v; if (v > hi[c]) hi[c] = v; } });
-    let axis = 0;
-    for (let c = 1; c < 3; c++) if (hi[c] - lo[c] > hi[axis] - lo[axis]) axis = c;
-    return { list: list, n: n, axis: axis, range: hi[axis] - lo[axis] };
-  }
-  let boxes = [measure(bins)];
-  while (boxes.length < maxColours) {
-    let pick = -1, score = 0;
-    boxes.forEach(function (bx, i) { const sc = bx.list.length > 1 ? (bx.range + 1) * Math.sqrt(bx.n) : 0; if (sc > score) { score = sc; pick = i; } });
-    if (pick < 0) break;
-    const bx = boxes[pick], f = chan[bx.axis];
-    bx.list.sort(function (p, q) { return f(p) - f(q); });
-    let acc = 0, cut = 1;
-    for (let i = 0; i < bx.list.length - 1; i++) { acc += count[bx.list[i]]; cut = i + 1; if (acc >= bx.n / 2) break; }
-    boxes.splice(pick, 1, measure(bx.list.slice(0, cut)), measure(bx.list.slice(cut)));
-  }
-  const lut = new Int16Array(N), palette = [];
-  boxes.forEach(function (bx, i) {
-    let r = 0, g = 0, b = 0;
-    bx.list.forEach(function (k) { r += sr[k]; g += sg[k]; b += sb[k]; lut[k] = i; });
-    palette.push([Math.round(r / bx.n), Math.round(g / bx.n), Math.round(b / bx.n)]);
-  });
-  const index = new Uint32Array(pix.length);
-  for (let i = 0; i < pix.length; i++) { const p = pix[i]; index[i] = lut[(((p & 255) >> 3) << 10) | ((((p >> 8) & 255) >> 3) << 5) | (((p >> 16) & 255) >> 3)]; }
-  return { palette: palette, index: index };
-}
-
-/* Maps ABGR pixels to the nearest entry of a palette ([[r,g,b]...]); answers are cached per 15-bit colour. */
-function paletteMapper(palette) {
-  const lut = new Int16Array(32768).fill(-1), n = palette.length;
-  return function (p) {
-    const r = p & 255, g = (p >> 8) & 255, b = (p >> 16) & 255, k = ((r >> 3) << 10) | ((g >> 3) << 5) | (b >> 3);
-    let i = lut[k];
-    if (i < 0) {
-      let bd = 1e9;
-      for (let j = 0; j < n; j++) {
-        const c = palette[j], d = (c[0] - r) * (c[0] - r) + (c[1] - g) * (c[1] - g) + (c[2] - b) * (c[2] - b);
-        if (d < bd) { bd = d; i = j; }
-      }
-      lut[k] = i;
-    }
-    return i;
-  };
+  return bgSep / os;
 }
 
 /* A tileable field of random dots in the given colours (Uint32 ABGR). */
@@ -1266,89 +1334,129 @@ function makeDotTexture(size, colours, seed) {
 }
 
 if (typeof module !== 'undefined' && module.exports) {
-  module.exports = { makeRaster, rasterize, paintModel, stereogram, stereoSeparation, quantizeColours, paletteMapper, makeDotTexture, matMul, rotX, rotY, matApply, orthonormalize, modelExtents, Z_EMPTY };
+  module.exports = { STYLE, atomRadius, makeRaster, rasterize, paintModel, stereogram, stereoSeparation, stereoSeparationExact, stereoBackgroundSep, stereoRowThreshold, stereoDiffLut, makeDotTexture, matMul, rotX, rotY, matApply, orthonormalize, modelExtents, Z_EMPTY };
 }
 
-/* ============================================================
-   GIF WRITER
-   Animated GIF89a from frames of palette indices. LZW encoded here,
-   no dependencies. A frame may be limited to the band of rows that changed.
-   ============================================================ */
 'use strict';
-
-/* LZW-compress one frame of palette indices into `out`; returns the byte count. */
-function lzwEncode(pix, minCode, out) {
-  const clear = 1 << minCode, eoi = clear + 1, HSIZE = 8192, MASK = HSIZE - 1;
-  const keys = lzwEncode._k || (lzwEncode._k = new Int32Array(HSIZE)), vals = lzwEncode._v || (lzwEncode._v = new Int16Array(HSIZE));
-  keys.fill(-1);
-  let codeSize = minCode + 1, next = eoi + 1, cur = 0, curBits = 0, o = 0;
-  cur |= clear << curBits; curBits += codeSize;
-  while (curBits >= 8) { out[o++] = cur & 255; cur >>>= 8; curBits -= 8; }
-  let prefix = pix[0];
-  const n = pix.length;
-  for (let i = 1; i < n; i++) {
-    const c = pix[i], key = (prefix << 8) | c;
-    let h = (Math.imul(key, 0x9E3779B1) >>> 19) & MASK, found = -1;
-    while (keys[h] !== -1) {
-      if (keys[h] === key) { found = vals[h]; break; }
-      h = (h + 1) & MASK;
+/* Patterns the page draws for itself: Mandelbrot and Julia sets and kaleidoscopes, each W x H as ABGR pixels.
+   Every pixel gets some texture, including the inside of a set, because a stereogram can only carry
+   depth where the pattern has detail. */
+const DRAWN_PATTERNS = [
+  { id: 'mandelbrot', label: 'Mandelbrot set, a small copy and its branches', kind: 'mandel', cx: -0.1592, cy: 1.0338, w: 0.052, it: 420, pal: 1, band: 0.16 },
+  { id: 'julia', label: 'Julia set, dragons', kind: 'julia', jx: 0.285, jy: 0.01, cx: 0, cy: 0, w: 2.1, it: 320, pal: 3, band: 0.12 },
+  { id: 'kaleidoscope-1', label: 'Kaleidoscope, rainbow, twelve-fold', kind: 'kaleido', n: 12, seed: 1, pal: 4 },
+  /* each of these swings between one colour and its complement */
+  { id: 'kaleidoscope-2', label: 'Kaleidoscope, blue and orange, eight-fold', kind: 'kaleido', n: 8, seed: 2, swirl: 0.35, f: 1,
+    stops: ['#0048ff', '#19b5ff', '#fff0d0', '#ffb000', '#ff5a00', '#5a1500', '#00061f', '#001d80'] },
+  { id: 'kaleidoscope-3', label: 'Kaleidoscope, violet and yellow, six-fold', kind: 'kaleido', n: 6, seed: 3, swirl: -0.5, f: 1.25,
+    stops: ['#7a00ff', '#b44dff', '#fff7b0', '#ffe100', '#ffb300', '#4a3300', '#0d0020', '#3a0080'] },
+  { id: 'kaleidoscope-5', label: 'Kaleidoscope, red and cyan, sixteen-fold', kind: 'kaleido', n: 16, seed: 5, swirl: 0, f: 1.1,
+    stops: ['#ff1436', '#ff6a5c', '#d8fffb', '#19f0f0', '#00a9d6', '#003a52', '#1a0005', '#8a0018'] },
+];
+/* colour = a + b cos(2 pi (c t + d)) per channel */
+const DRAWN_PALETTES = [
+  null,
+  [[0.5, 0.5, 0.5], [0.5, 0.5, 0.5], [1, 1, 1], [0.3, 0.2, 0.2]],
+  null,
+  [[0.55, 0.4, 0.5], [0.45, 0.4, 0.5], [1, 1, 0.5], [0.8, 0.9, 0.3]],
+  [[0.5, 0.5, 0.5], [0.5, 0.5, 0.5], [1, 1, 1], [0.0, 0.33, 0.67]],
+];
+/* a colour from a ring of stops ('#rrggbb'), t taken round the ring */
+function drawnRing(stops, t, shade) {
+  const n = stops.length, u = (t - Math.floor(t)) * n, i = Math.floor(u) % n, k = u - Math.floor(u), w = k * k * (3 - 2 * k);
+  const p = stops[i], q = stops[(i + 1) % n];
+  const c = function (a, b) { const v = (a + (b - a) * w) * shade; return v <= 0 ? 0 : v >= 255 ? 255 : (v + 0.5) | 0; };
+  return (0xff000000 | (c(p[2], q[2]) << 16) | (c(p[1], q[1]) << 8) | c(p[0], q[0])) >>> 0;
+}
+function drawnColour(pal, t, shade) {
+  const P = DRAWN_PALETTES[pal], k = 6.283185307;
+  const r = (P[0][0] + P[1][0] * Math.cos(k * (P[2][0] * t + P[3][0]))) * shade;
+  const g = (P[0][1] + P[1][1] * Math.cos(k * (P[2][1] * t + P[3][1]))) * shade;
+  const b = (P[0][2] + P[1][2] * Math.cos(k * (P[2][2] * t + P[3][2]))) * shade;
+  const c = function (v) { return v <= 0 ? 0 : v >= 1 ? 255 : (v * 255 + 0.5) | 0; };
+  return (0xff000000 | (c(b) << 16) | (c(g) << 8) | c(r)) >>> 0;
+}
+function drawPattern(q, W, H) {
+  const out = new Uint32Array(W * H);
+  if (q.kind === 'kaleido') {
+    const wedge = Math.PI / q.n, s = q.seed, R = Math.min(W, H) / 2, f = q.f || 1, swirl = q.swirl === undefined ? (s === 2 ? 0.35 : 0) : q.swirl;
+    const ring = q.stops ? q.stops.map(function (h) { const v = parseInt(h.slice(1), 16); return [v >> 16, (v >> 8) & 255, v & 255]; }) : null;
+    for (let y = 0; y < H; y++) {
+      for (let x = 0; x < W; x++) {
+        const dx = (x + 0.5 - W / 2) / R, dy = (y + 0.5 - H / 2) / R, r = Math.sqrt(dx * dx + dy * dy);
+        let a = Math.atan2(dy, dx) + swirl * r;
+        a = Math.abs(((a % (2 * wedge)) + 2 * wedge) % (2 * wedge) - wedge);          // mirror into one wedge
+        const u = r * Math.cos(a), v = r * Math.sin(a);
+        /* a few warped wave layers, evaluated in the mirrored wedge */
+        const w1 = Math.sin(9 * f * u + 2.2 * Math.sin(7 * f * v + s)) + Math.sin(13 * f * v - 1.7 * Math.sin(5 * f * u - s));
+        const w2 = Math.sin(17 * f * r - 3 * w1 + s) + 0.6 * Math.sin(31 * f * u * v + 4 * r);
+        const w3 = Math.sin(23 * f * (u - v) + 2 * w2) * Math.sin(11 * f * r + s);
+        const t = 0.2 * w1 + 0.24 * w2 + 0.14 * w3 + 0.6 * r;
+        if (ring) {                               // kept bright: only a light shading, so the two colours stay vivid
+          out[y * W + x] = drawnRing(ring, 0.8 * (t - 0.25 * r) + 0.13 * s, 0.86 + 0.14 * Math.sin(27 * f * r + 5 * w1 + 3 * w3));
+        } else {
+          out[y * W + x] = drawnColour(q.pal, t, 0.5 + 0.5 * (0.5 + 0.5 * Math.sin(27 * r + 5 * w1 + 3 * w3)));
+        }
+      }
     }
-    if (found >= 0) { prefix = found; continue; }
-    cur |= prefix << curBits; curBits += codeSize;
-    while (curBits >= 8) { out[o++] = cur & 255; cur >>>= 8; curBits -= 8; }
-    if (next === 4096) {                          // table full: tell the decoder to start over
-      cur |= clear << curBits; curBits += codeSize;
-      while (curBits >= 8) { out[o++] = cur & 255; cur >>>= 8; curBits -= 8; }
-      keys.fill(-1); next = eoi + 1; codeSize = minCode + 1;
-    } else {
-      if (next >= (1 << codeSize)) codeSize++;
-      keys[h] = key; vals[h] = next++;
-    }
-    prefix = c;
+    return out;
   }
-  cur |= prefix << curBits; curBits += codeSize;
-  while (curBits >= 8) { out[o++] = cur & 255; cur >>>= 8; curBits -= 8; }
-  cur |= eoi << curBits; curBits += codeSize;
-  while (curBits >= 8) { out[o++] = cur & 255; cur >>>= 8; curBits -= 8; }
-  if (curBits > 0) out[o++] = cur & 255;
-  return o;
-}
-
-/* palette: array of [r, g, b]. Returns { addFrame(indices, delayCs), finish() -> array of Uint8Array parts, bytes }. */
-function createGif(width, height, palette) {
-  let bits = 1;
-  while ((1 << bits) < palette.length) bits++;
-  const minCode = Math.max(2, bits), parts = [];
-  const scratch = new Uint8Array(Math.ceil(width * height * 1.6) + 1024);
-  const api = { bytes: 0 };
-  function push(arr) { const u = arr instanceof Uint8Array ? arr : new Uint8Array(arr); parts.push(u); api.bytes += u.length; }
-
-  const head = [0x47, 0x49, 0x46, 0x38, 0x39, 0x61, width & 255, width >> 8, height & 255, height >> 8, 0x80 | ((bits - 1) << 4) | (bits - 1), 0, 0];
-  for (let i = 0; i < (1 << bits); i++) { const c = palette[i] || [0, 0, 0]; head.push(c[0], c[1], c[2]); }
-  head.push(0x21, 0xFF, 0x0B, 0x4E, 0x45, 0x54, 0x53, 0x43, 0x41, 0x50, 0x45, 0x32, 0x2E, 0x30, 0x03, 0x01, 0x00, 0x00, 0x00);   // loop forever
-  push(head);
-
-  /* y0..y1 (inclusive) limits the frame to a band of rows; rows outside it keep the previous frame. */
-  api.addFrame = function (indices, delayCs, y0, y1) {
-    if (y0 === undefined) { y0 = 0; y1 = height - 1; }
-    const h = y1 - y0 + 1;
-    push([0x21, 0xF9, 0x04, 0x04, delayCs & 255, delayCs >> 8, 0, 0,
-      0x2C, 0, 0, y0 & 255, y0 >> 8, width & 255, width >> 8, h & 255, h >> 8, 0, minCode]);
-    const len = lzwEncode(indices.subarray(y0 * width, (y1 + 1) * width), minCode, scratch);
-    const blocks = new Uint8Array(len + Math.ceil(len / 255) + 1);
-    let o = 0;
-    for (let i = 0; i < len; i += 255) {
-      const k = Math.min(255, len - i);
-      blocks[o++] = k; blocks.set(scratch.subarray(i, i + k), o); o += k;
+  const julia = q.kind === 'julia', h = q.w * H / W, bail = 256, l2 = Math.log(2);
+  for (let y = 0; y < H; y++) {
+    const py = q.cy + (0.5 - (y + 0.5) / H) * h;
+    for (let x = 0; x < W; x++) {
+      const px = q.cx + ((x + 0.5) / W - 0.5) * q.w;
+      let zx = julia ? px : 0, zy = julia ? py : 0;
+      const cx = julia ? q.jx : px, cy = julia ? q.jy : py;
+      let i = 0, m2 = zx * zx + zy * zy, trap = 1e9;
+      while (i < q.it && m2 < bail) {
+        const t = zx * zx - zy * zy + cx; zy = 2 * zx * zy + cy; zx = t;
+        m2 = zx * zx + zy * zy; i++;
+        if (m2 < trap) trap = m2;
+      }
+      if (i < q.it) {                             // outside: smooth escape count, with a soft shading band
+        const mu = i + 1 - Math.log(Math.log(m2) / 2) / l2;
+        /* stripes that follow the field lines keep some detail in the calm areas far from the set */
+        const stripe = Math.sin(8 * Math.atan2(zy, zx)) * Math.sin(Math.PI * (mu - Math.floor(mu)));
+        out[y * W + x] = drawnColour(q.pal, mu * q.band + 0.05 * stripe, 0.62 + 0.2 * Math.sin(mu * 2.1) + 0.18 * stripe);
+      } else {                                    // inside: how close the orbit came to the origin
+        const t = Math.sqrt(trap);
+        out[y * W + x] = drawnColour(q.pal, 0.5 + 3 * t, 0.5 + 0.45 * Math.sin(70 * t));
+      }
     }
-    blocks[o++] = 0;
-    push(blocks);
-  };
-  api.finish = function () { push([0x3B]); return parts; };
-  return api;
+  }
+  return out;
 }
+if (typeof module !== 'undefined' && module.exports) module.exports = { DRAWN_PATTERNS, drawPattern };
 
-if (typeof module !== 'undefined' && module.exports) module.exports = { lzwEncode, createGif };
+/* mp4-muxer 5.2.2 (https://github.com/Vanilagy/mp4-muxer), minified. Writes the MP4 container for the movie export.
+
+MIT License
+
+Copyright (c) 2023 Vanilagy
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+*/
+var Mp4Muxer=(()=>{var we=Object.defineProperty,at=Object.getOwnPropertyDescriptor,nt=Object.getOwnPropertyNames,ot=Object.prototype.hasOwnProperty,ht=(e,t)=>{for(var s in t)we(e,s,{get:t[s],enumerable:!0})},lt=(e,t,s,r)=>{if(t&&typeof t=="object"||typeof t=="function")for(let a of nt(t))!ot.call(e,a)&&a!==s&&we(e,a,{get:()=>t[a],enumerable:!(r=at(t,a))||r.enumerable});return e},ft=e=>lt(we({},"__esModule",{value:!0}),e),ve=(e,t,s)=>{if(!t.has(e))throw TypeError("Cannot "+s)},i=(e,t,s)=>(ve(e,t,"read from private field"),s?s.call(e):t.get(e)),d=(e,t,s)=>{if(t.has(e))throw TypeError("Cannot add the same private member more than once");t instanceof WeakSet?t.add(e):t.set(e,s)},C=(e,t,s,r)=>(ve(e,t,"write to private field"),r?r.call(e,s):t.set(e,s),s),ut=(e,t,s,r)=>({set _(a){C(e,t,a,s)},get _(){return i(e,t,r)}}),m=(e,t,s)=>(ve(e,t,"access private method"),s),Re={};ht(Re,{ArrayBufferTarget:()=>qe,FileSystemWritableFileStreamTarget:()=>Xe,Muxer:()=>vi,StreamTarget:()=>Te});var p=new Uint8Array(8),z=new DataView(p.buffer),y=e=>[(e%256+256)%256],c=e=>(z.setUint16(0,e,!1),[p[0],p[1]]),dt=e=>(z.setInt16(0,e,!1),[p[0],p[1]]),Pe=e=>(z.setUint32(0,e,!1),[p[1],p[2],p[3]]),n=e=>(z.setUint32(0,e,!1),[p[0],p[1],p[2],p[3]]),mt=e=>(z.setInt32(0,e,!1),[p[0],p[1],p[2],p[3]]),x=e=>(z.setUint32(0,Math.floor(e/2**32),!1),z.setUint32(4,e,!1),[p[0],p[1],p[2],p[3],p[4],p[5],p[6],p[7]]),ge=e=>(z.setInt16(0,2**8*e,!1),[p[0],p[1]]),A=e=>(z.setInt32(0,2**16*e,!1),[p[0],p[1],p[2],p[3]]),ye=e=>(z.setInt32(0,2**30*e,!1),[p[0],p[1],p[2],p[3]]),E=(e,t=!1)=>{let s=Array(e.length).fill(null).map((r,a)=>e.charCodeAt(a));return t&&s.push(0),s},se=e=>e&&e[e.length-1],Ce=e=>{let t;for(let s of e)(!t||s.presentationTimestamp>t.presentationTimestamp)&&(t=s);return t},O=(e,t,s=!0)=>{let r=e*t;return s?Math.round(r):r},Le=e=>{let t=e*(Math.PI/180),s=Math.cos(t),r=Math.sin(t);return[s,r,0,-r,s,0,0,0,1]},Ve=Le(0),je=e=>[A(e[0]),A(e[1]),ye(e[2]),A(e[3]),A(e[4]),ye(e[5]),A(e[6]),A(e[7]),ye(e[8])],X=e=>!e||typeof e!="object"?e:Array.isArray(e)?e.map(X):Object.fromEntries(Object.entries(e).map(([t,s])=>[t,X(s)])),V=e=>e>=0&&e<2**32,v=(e,t,s)=>({type:e,contents:t&&new Uint8Array(t.flat(10)),children:s}),w=(e,t,s,r,a)=>v(e,[y(t),Pe(s),r??[]],a),pt=e=>{let t=512;return e.fragmented?v("ftyp",[E("iso5"),n(t),E("iso5"),E("iso6"),E("mp41")]):v("ftyp",[E("isom"),n(t),E("isom"),e.holdsAvc?E("avc1"):[],E("mp41")])},Se=e=>({type:"mdat",largeSize:e}),ct=e=>({type:"free",size:e}),re=(e,t,s=!1)=>v("moov",null,[wt(t,e),...e.map(r=>vt(r,t)),s?Gt(e):null]),wt=(e,t)=>{let s=O(Math.max(0,...t.filter(l=>l.samples.length>0).map(l=>{const u=Ce(l.samples);return u.presentationTimestamp+u.duration})),Ae),r=Math.max(...t.map(l=>l.id))+1,a=!V(e)||!V(s),o=a?x:n;return w("mvhd",+a,0,[o(e),o(e),n(Ae),o(s),A(1),ge(1),Array(10).fill(0),je(Ve),Array(24).fill(0),n(r)])},vt=(e,t)=>v("trak",null,[gt(e,t),yt(e,t)]),gt=(e,t)=>{let s=Ce(e.samples),r=O(s?s.presentationTimestamp+s.duration:0,Ae),a=!V(t)||!V(r),o=a?x:n,l;return e.info.type==="video"?l=typeof e.info.rotation=="number"?Le(e.info.rotation):e.info.rotation:l=Ve,w("tkhd",+a,3,[o(t),o(t),n(e.id),n(0),o(r),Array(8).fill(0),c(0),c(0),ge(e.info.type==="audio"?1:0),c(0),je(l),A(e.info.type==="video"?e.info.width:0),A(e.info.type==="video"?e.info.height:0)])},yt=(e,t)=>v("mdia",null,[Ct(e,t),St(e.info.type==="video"?"vide":"soun"),Tt(e)]),Ct=(e,t)=>{let s=Ce(e.samples),r=O(s?s.presentationTimestamp+s.duration:0,e.timescale),a=!V(t)||!V(r),o=a?x:n;return w("mdhd",+a,0,[o(t),o(t),n(e.timescale),o(r),c(21956),c(0)])},St=e=>w("hdlr",0,0,[E("mhlr"),E(e),n(0),n(0),n(0),E("mp4-muxer-hdlr",!0)]),Tt=e=>v("minf",null,[e.info.type==="video"?bt():_t(),kt(),At(e)]),bt=()=>w("vmhd",0,1,[c(0),c(0),c(0),c(0)]),_t=()=>w("smhd",0,0,[c(0),c(0)]),kt=()=>v("dinf",null,[Et()]),Et=()=>w("dref",0,0,[n(1)],[zt()]),zt=()=>w("url ",0,1),At=e=>{const t=e.compositionTimeOffsetTable.length>1||e.compositionTimeOffsetTable.some(s=>s.sampleCompositionTimeOffset!==0);return v("stbl",null,[Ot(e),Vt(e),jt(e),$t(e),Ht(e),qt(e),t?Xt(e):null])},Ot=e=>w("stsd",0,0,[n(1)],[e.info.type==="video"?Mt(ri[e.info.codec],e):Rt(ni[e.info.codec],e)]),Mt=(e,t)=>v(e,[Array(6).fill(0),c(1),c(0),c(0),Array(12).fill(0),c(t.info.width),c(t.info.height),n(4718592),n(4718592),n(0),c(1),Array(32).fill(0),c(24),dt(65535)],[ai[t.info.codec](t),t.info.decoderConfig.colorSpace?Ut(t):null]),Bt={bt709:1,bt470bg:5,smpte170m:6},It={bt709:1,smpte170m:6,"iec61966-2-1":13},Dt={rgb:0,bt709:1,bt470bg:5,smpte170m:6},Ut=e=>v("colr",[E("nclx"),c(Bt[e.info.decoderConfig.colorSpace.primaries]),c(It[e.info.decoderConfig.colorSpace.transfer]),c(Dt[e.info.decoderConfig.colorSpace.matrix]),y((e.info.decoderConfig.colorSpace.fullRange?1:0)<<7)]),xt=e=>e.info.decoderConfig&&v("avcC",[...new Uint8Array(e.info.decoderConfig.description)]),Wt=e=>e.info.decoderConfig&&v("hvcC",[...new Uint8Array(e.info.decoderConfig.description)]),Ft=e=>{if(!e.info.decoderConfig)return null;let t=e.info.decoderConfig;if(!t.colorSpace)throw new Error("'colorSpace' is required in the decoder config for VP9.");let s=t.codec.split("."),r=Number(s[1]),a=Number(s[2]),u=(Number(s[3])<<4)+(0<<1)+Number(t.colorSpace.fullRange);return w("vpcC",1,0,[y(r),y(a),y(u),y(2),y(2),y(2),c(0)])},Nt=()=>{let s=(1<<7)+1;return v("av1C",[s,0,0,0])},Rt=(e,t)=>v(e,[Array(6).fill(0),c(1),c(0),c(0),n(0),c(t.info.numberOfChannels),c(16),c(0),c(0),A(t.info.sampleRate)],[oi[t.info.codec](t)]),Pt=e=>{let t=new Uint8Array(e.info.decoderConfig.description);return w("esds",0,0,[n(58753152),y(32+t.byteLength),c(1),y(0),n(75530368),y(18+t.byteLength),y(64),y(21),Pe(0),n(130071),n(130071),n(92307584),y(t.byteLength),...t,n(109084800),y(1),y(2)])},Lt=e=>{let t=3840,s=0;const r=e.info.decoderConfig?.description;if(r){if(r.byteLength<18)throw new TypeError("Invalid decoder description provided for Opus; must be at least 18 bytes long.");const a=ArrayBuffer.isView(r)?new DataView(r.buffer,r.byteOffset,r.byteLength):new DataView(r);t=a.getUint16(10,!0),s=a.getInt16(14,!0)}return v("dOps",[y(0),y(e.info.numberOfChannels),c(t),n(e.info.sampleRate),ge(s),y(0)])},Vt=e=>w("stts",0,0,[n(e.timeToSampleTable.length),e.timeToSampleTable.map(t=>[n(t.sampleCount),n(t.sampleDelta)])]),jt=e=>{if(e.samples.every(s=>s.type==="key"))return null;let t=[...e.samples.entries()].filter(([,s])=>s.type==="key");return w("stss",0,0,[n(t.length),t.map(([s])=>n(s+1))])},$t=e=>w("stsc",0,0,[n(e.compactlyCodedChunkTable.length),e.compactlyCodedChunkTable.map(t=>[n(t.firstChunk),n(t.samplesPerChunk),n(1)])]),Ht=e=>w("stsz",0,0,[n(0),n(e.samples.length),e.samples.map(t=>n(t.size))]),qt=e=>e.finalizedChunks.length>0&&se(e.finalizedChunks).offset>=2**32?w("co64",0,0,[n(e.finalizedChunks.length),e.finalizedChunks.map(t=>x(t.offset))]):w("stco",0,0,[n(e.finalizedChunks.length),e.finalizedChunks.map(t=>n(t.offset))]),Xt=e=>w("ctts",0,0,[n(e.compositionTimeOffsetTable.length),e.compositionTimeOffsetTable.map(t=>[n(t.sampleCount),n(t.sampleCompositionTimeOffset)])]),Gt=e=>v("mvex",null,e.map(Zt)),Zt=e=>w("trex",0,0,[n(e.id),n(1),n(0),n(0),n(0)]),$e=(e,t)=>v("moof",null,[Kt(e),...t.map(Qt)]),Kt=e=>w("mfhd",0,0,[n(e)]),He=e=>{let t=0,s=0,r=0,a=0,o=e.type==="delta";return s|=+o,o?t|=1:t|=2,t<<24|s<<16|r<<8|a},Qt=e=>v("traf",null,[Jt(e),Yt(e),ei(e)]),Jt=e=>{let t=0;t|=8,t|=16,t|=32,t|=131072;let s=e.currentChunk.samples[1]??e.currentChunk.samples[0],r={duration:s.timescaleUnitsToNextSample,size:s.size,flags:He(s)};return w("tfhd",0,t,[n(e.id),n(r.duration),n(r.size),n(r.flags)])},Yt=e=>w("tfdt",1,0,[x(O(e.currentChunk.startTimestamp,e.timescale))]),ei=e=>{let t=e.currentChunk.samples.map(D=>D.timescaleUnitsToNextSample),s=e.currentChunk.samples.map(D=>D.size),r=e.currentChunk.samples.map(He),a=e.currentChunk.samples.map(D=>O(D.presentationTimestamp-D.decodeTimestamp,e.timescale)),o=new Set(t),l=new Set(s),u=new Set(r),g=new Set(a),b=u.size===2&&r[0]!==r[1],U=o.size>1,ie=l.size>1,st=!b&&u.size>1,rt=g.size>1||[...g].some(D=>D!==0),L=0;return L|=1,L|=4*+b,L|=256*+U,L|=512*+ie,L|=1024*+st,L|=2048*+rt,w("trun",1,L,[n(e.currentChunk.samples.length),n(e.currentChunk.offset-e.currentChunk.moofOffset||0),b?n(r[0]):[],e.currentChunk.samples.map((D,ce)=>[U?n(t[ce]):[],ie?n(s[ce]):[],st?n(r[ce]):[],rt?mt(a[ce]):[]])])},ti=e=>v("mfra",null,[...e.map(ii),si()]),ii=(e,t)=>w("tfra",1,0,[n(e.id),n(63),n(e.finalizedChunks.length),e.finalizedChunks.map(r=>[x(O(r.startTimestamp,e.timescale)),x(r.moofOffset),n(t+1),n(1),n(1)])]),si=()=>w("mfro",0,0,[n(0)]),ri={avc:"avc1",hevc:"hvc1",vp9:"vp09",av1:"av01"},ai={avc:xt,hevc:Wt,vp9:Ft,av1:Nt},ni={aac:"mp4a",opus:"Opus"},oi={aac:Pt,opus:Lt},hi=Symbol("isTarget"),ae=class{},qe=class extends ae{constructor(){super(...arguments),this.buffer=null}},Te=class extends ae{constructor(e){if(super(),this.options=e,typeof e!="object")throw new TypeError("StreamTarget requires an options object to be passed to its constructor.");if(e.onData){if(typeof e.onData!="function")throw new TypeError("options.onData, when provided, must be a function.");if(e.onData.length<2)throw new TypeError("options.onData, when provided, must be a function that takes in at least two arguments (data and position). Ignoring the position argument, which specifies the byte offset at which the data is to be written, can lead to broken outputs.")}if(e.chunked!==void 0&&typeof e.chunked!="boolean")throw new TypeError("options.chunked, when provided, must be a boolean.");if(e.chunkSize!==void 0&&(!Number.isInteger(e.chunkSize)||e.chunkSize<1024))throw new TypeError("options.chunkSize, when provided, must be an integer and not smaller than 1024.")}},Xe=class extends ae{constructor(e,t){if(super(),this.stream=e,this.options=t,!(e instanceof FileSystemWritableFileStream))throw new TypeError("FileSystemWritableFileStreamTarget requires a FileSystemWritableFileStream instance.");if(t!==void 0&&typeof t!="object")throw new TypeError("FileSystemWritableFileStreamTarget's options, when provided, must be an object.");if(t&&t.chunkSize!==void 0&&(!Number.isInteger(t.chunkSize)||t.chunkSize<=0))throw new TypeError("options.chunkSize, when provided, must be a positive integer")}},W,j,Ge=class{constructor(){this.pos=0,d(this,W,new Uint8Array(8)),d(this,j,new DataView(i(this,W).buffer)),this.offsets=new WeakMap}seek(e){this.pos=e}writeU32(e){i(this,j).setUint32(0,e,!1),this.write(i(this,W).subarray(0,4))}writeU64(e){i(this,j).setUint32(0,Math.floor(e/2**32),!1),i(this,j).setUint32(4,e,!1),this.write(i(this,W).subarray(0,8))}writeAscii(e){for(let t=0;t<e.length;t++)i(this,j).setUint8(t%8,e.charCodeAt(t)),t%8===7&&this.write(i(this,W));e.length%8!==0&&this.write(i(this,W).subarray(0,e.length%8))}writeBox(e){if(this.offsets.set(e,this.pos),e.contents&&!e.children)this.writeBoxHeader(e,e.size??e.contents.byteLength+8),this.write(e.contents);else{let t=this.pos;if(this.writeBoxHeader(e,0),e.contents&&this.write(e.contents),e.children)for(let a of e.children)a&&this.writeBox(a);let s=this.pos,r=e.size??s-t;this.seek(t),this.writeBoxHeader(e,r),this.seek(s)}}writeBoxHeader(e,t){this.writeU32(e.largeSize?1:t),this.writeAscii(e.type),e.largeSize&&this.writeU64(t)}measureBoxHeader(e){return 8+(e.largeSize?8:0)}patchBox(e){let t=this.pos;this.seek(this.offsets.get(e)),this.writeBox(e),this.seek(t)}measureBox(e){if(e.contents&&!e.children)return this.measureBoxHeader(e)+e.contents.byteLength;{let t=this.measureBoxHeader(e);if(e.contents&&(t+=e.contents.byteLength),e.children)for(let s of e.children)s&&(t+=this.measureBox(s));return t}}};W=new WeakMap,j=new WeakMap;var ne,F,G,Z,oe,be,li=class extends Ge{constructor(e){super(),d(this,oe),d(this,ne,void 0),d(this,F,new ArrayBuffer(2**16)),d(this,G,new Uint8Array(i(this,F))),d(this,Z,0),C(this,ne,e)}write(e){m(this,oe,be).call(this,this.pos+e.byteLength),i(this,G).set(e,this.pos),this.pos+=e.byteLength,C(this,Z,Math.max(i(this,Z),this.pos))}finalize(){m(this,oe,be).call(this,this.pos),i(this,ne).buffer=i(this,F).slice(0,Math.max(i(this,Z),this.pos))}};ne=new WeakMap,F=new WeakMap,G=new WeakMap,Z=new WeakMap,oe=new WeakSet,be=function(e){let t=i(this,F).byteLength;for(;t<e;)t*=2;if(t===i(this,F).byteLength)return;let s=new ArrayBuffer(t),r=new Uint8Array(s);r.set(i(this,G),0),C(this,F,s),C(this,G,r)};var fi=2**24,ui=2,K,N,Q,B,_,he,_e,ke,Ze,Ee,Ke,J,le,ze=class extends Ge{constructor(e){super(),d(this,he),d(this,ke),d(this,Ee),d(this,J),d(this,K,void 0),d(this,N,[]),d(this,Q,void 0),d(this,B,void 0),d(this,_,[]),C(this,K,e),C(this,Q,e.options?.chunked??!1),C(this,B,e.options?.chunkSize??fi)}write(e){i(this,N).push({data:e.slice(),start:this.pos}),this.pos+=e.byteLength}flush(){if(i(this,N).length===0)return;let e=[],t=[...i(this,N)].sort((s,r)=>s.start-r.start);e.push({start:t[0].start,size:t[0].data.byteLength});for(let s=1;s<t.length;s++){let r=e[e.length-1],a=t[s];a.start<=r.start+r.size?r.size=Math.max(r.size,a.start+a.data.byteLength-r.start):e.push({start:a.start,size:a.data.byteLength})}for(let s of e){s.data=new Uint8Array(s.size);for(let r of i(this,N))s.start<=r.start&&r.start<s.start+s.size&&s.data.set(r.data,r.start-s.start);i(this,Q)?(m(this,he,_e).call(this,s.data,s.start),m(this,J,le).call(this)):i(this,K).options.onData?.(s.data,s.start)}i(this,N).length=0}finalize(){i(this,Q)&&m(this,J,le).call(this,!0)}};K=new WeakMap,N=new WeakMap,Q=new WeakMap,B=new WeakMap,_=new WeakMap,he=new WeakSet,_e=function(e,t){let s=i(this,_).findIndex(u=>u.start<=t&&t<u.start+i(this,B));s===-1&&(s=m(this,Ee,Ke).call(this,t));let r=i(this,_)[s],a=t-r.start,o=e.subarray(0,Math.min(i(this,B)-a,e.byteLength));r.data.set(o,a);let l={start:a,end:a+o.byteLength};if(m(this,ke,Ze).call(this,r,l),r.written[0].start===0&&r.written[0].end===i(this,B)&&(r.shouldFlush=!0),i(this,_).length>ui){for(let u=0;u<i(this,_).length-1;u++)i(this,_)[u].shouldFlush=!0;m(this,J,le).call(this)}o.byteLength<e.byteLength&&m(this,he,_e).call(this,e.subarray(o.byteLength),t+o.byteLength)},ke=new WeakSet,Ze=function(e,t){let s=0,r=e.written.length-1,a=-1;for(;s<=r;){let o=Math.floor(s+(r-s+1)/2);e.written[o].start<=t.start?(s=o+1,a=o):r=o-1}for(e.written.splice(a+1,0,t),(a===-1||e.written[a].end<t.start)&&a++;a<e.written.length-1&&e.written[a].end>=e.written[a+1].start;)e.written[a].end=Math.max(e.written[a].end,e.written[a+1].end),e.written.splice(a+1,1)},Ee=new WeakSet,Ke=function(e){let s={start:Math.floor(e/i(this,B))*i(this,B),data:new Uint8Array(i(this,B)),written:[],shouldFlush:!1};return i(this,_).push(s),i(this,_).sort((r,a)=>r.start-a.start),i(this,_).indexOf(s)},J=new WeakSet,le=function(e=!1){for(let t=0;t<i(this,_).length;t++){let s=i(this,_)[t];if(!(!s.shouldFlush&&!e)){for(let r of s.written)i(this,K).options.onData?.(s.data.subarray(r.start,r.end),s.start+r.start);i(this,_).splice(t--,1)}}};var di=class extends ze{constructor(e){super(new Te({onData:(t,s)=>e.stream.write({type:"write",data:t,position:s}),chunked:!0,chunkSize:e.options?.chunkSize}))}},Ae=1e3,mi=["avc","hevc","vp9","av1"],pi=["aac","opus"],ci=2082844800,wi=["strict","offset","cross-track-offset"],h,f,fe,k,T,S,$,H,Oe,R,P,Y,Me,Qe,Be,Je,Ie,Ye,De,et,Ue,tt,ue,xe,M,I,We,it,ee,de,me,Fe,q,te,pe,Ne,vi=class{constructor(e){if(d(this,Me),d(this,Be),d(this,Ie),d(this,De),d(this,Ue),d(this,ue),d(this,M),d(this,We),d(this,ee),d(this,me),d(this,q),d(this,pe),d(this,h,void 0),d(this,f,void 0),d(this,fe,void 0),d(this,k,void 0),d(this,T,null),d(this,S,null),d(this,$,Math.floor(Date.now()/1e3)+ci),d(this,H,[]),d(this,Oe,1),d(this,R,[]),d(this,P,[]),d(this,Y,!1),m(this,Me,Qe).call(this,e),e.video=X(e.video),e.audio=X(e.audio),e.fastStart=X(e.fastStart),this.target=e.target,C(this,h,{firstTimestampBehavior:"strict",...e}),e.target instanceof qe)C(this,f,new li(e.target));else if(e.target instanceof Te)C(this,f,new ze(e.target));else if(e.target instanceof Xe)C(this,f,new di(e.target));else throw new Error(`Invalid target: ${e.target}`);m(this,De,et).call(this),m(this,Be,Je).call(this)}addVideoChunk(e,t,s,r){if(!(e instanceof EncodedVideoChunk))throw new TypeError("addVideoChunk's first argument (sample) must be of type EncodedVideoChunk.");if(t&&typeof t!="object")throw new TypeError("addVideoChunk's second argument (meta), when provided, must be an object.");if(s!==void 0&&(!Number.isFinite(s)||s<0))throw new TypeError("addVideoChunk's third argument (timestamp), when provided, must be a non-negative real number.");if(r!==void 0&&!Number.isFinite(r))throw new TypeError("addVideoChunk's fourth argument (compositionTimeOffset), when provided, must be a real number.");let a=new Uint8Array(e.byteLength);e.copyTo(a),this.addVideoChunkRaw(a,e.type,s??e.timestamp,e.duration,t,r)}addVideoChunkRaw(e,t,s,r,a,o){if(!(e instanceof Uint8Array))throw new TypeError("addVideoChunkRaw's first argument (data) must be an instance of Uint8Array.");if(t!=="key"&&t!=="delta")throw new TypeError("addVideoChunkRaw's second argument (type) must be either 'key' or 'delta'.");if(!Number.isFinite(s)||s<0)throw new TypeError("addVideoChunkRaw's third argument (timestamp) must be a non-negative real number.");if(!Number.isFinite(r)||r<0)throw new TypeError("addVideoChunkRaw's fourth argument (duration) must be a non-negative real number.");if(a&&typeof a!="object")throw new TypeError("addVideoChunkRaw's fifth argument (meta), when provided, must be an object.");if(o!==void 0&&!Number.isFinite(o))throw new TypeError("addVideoChunkRaw's sixth argument (compositionTimeOffset), when provided, must be a real number.");if(m(this,pe,Ne).call(this),!i(this,h).video)throw new Error("No video track declared.");if(typeof i(this,h).fastStart=="object"&&i(this,T).samples.length===i(this,h).fastStart.expectedVideoChunks)throw new Error(`Cannot add more video chunks than specified in 'fastStart' (${i(this,h).fastStart.expectedVideoChunks}).`);let l=m(this,ue,xe).call(this,i(this,T),e,t,s,r,a,o);if(i(this,h).fastStart==="fragmented"&&i(this,S)){for(;i(this,P).length>0&&i(this,P)[0].decodeTimestamp<=l.decodeTimestamp;){let u=i(this,P).shift();m(this,M,I).call(this,i(this,S),u)}l.decodeTimestamp<=i(this,S).lastDecodeTimestamp?m(this,M,I).call(this,i(this,T),l):i(this,R).push(l)}else m(this,M,I).call(this,i(this,T),l)}addAudioChunk(e,t,s){if(!(e instanceof EncodedAudioChunk))throw new TypeError("addAudioChunk's first argument (sample) must be of type EncodedAudioChunk.");if(t&&typeof t!="object")throw new TypeError("addAudioChunk's second argument (meta), when provided, must be an object.");if(s!==void 0&&(!Number.isFinite(s)||s<0))throw new TypeError("addAudioChunk's third argument (timestamp), when provided, must be a non-negative real number.");let r=new Uint8Array(e.byteLength);e.copyTo(r),this.addAudioChunkRaw(r,e.type,s??e.timestamp,e.duration,t)}addAudioChunkRaw(e,t,s,r,a){if(!(e instanceof Uint8Array))throw new TypeError("addAudioChunkRaw's first argument (data) must be an instance of Uint8Array.");if(t!=="key"&&t!=="delta")throw new TypeError("addAudioChunkRaw's second argument (type) must be either 'key' or 'delta'.");if(!Number.isFinite(s)||s<0)throw new TypeError("addAudioChunkRaw's third argument (timestamp) must be a non-negative real number.");if(!Number.isFinite(r)||r<0)throw new TypeError("addAudioChunkRaw's fourth argument (duration) must be a non-negative real number.");if(a&&typeof a!="object")throw new TypeError("addAudioChunkRaw's fifth argument (meta), when provided, must be an object.");if(m(this,pe,Ne).call(this),!i(this,h).audio)throw new Error("No audio track declared.");if(typeof i(this,h).fastStart=="object"&&i(this,S).samples.length===i(this,h).fastStart.expectedAudioChunks)throw new Error(`Cannot add more audio chunks than specified in 'fastStart' (${i(this,h).fastStart.expectedAudioChunks}).`);let o=m(this,ue,xe).call(this,i(this,S),e,t,s,r,a);if(i(this,h).fastStart==="fragmented"&&i(this,T)){for(;i(this,R).length>0&&i(this,R)[0].decodeTimestamp<=o.decodeTimestamp;){let l=i(this,R).shift();m(this,M,I).call(this,i(this,T),l)}o.decodeTimestamp<=i(this,T).lastDecodeTimestamp?m(this,M,I).call(this,i(this,S),o):i(this,P).push(o)}else m(this,M,I).call(this,i(this,S),o)}finalize(){if(i(this,Y))throw new Error("Cannot finalize a muxer more than once.");if(i(this,h).fastStart==="fragmented"){for(let t of i(this,R))m(this,M,I).call(this,i(this,T),t);for(let t of i(this,P))m(this,M,I).call(this,i(this,S),t);m(this,me,Fe).call(this,!1)}else i(this,T)&&m(this,ee,de).call(this,i(this,T)),i(this,S)&&m(this,ee,de).call(this,i(this,S));let e=[i(this,T),i(this,S)].filter(Boolean);if(i(this,h).fastStart==="in-memory"){let t;for(let r=0;r<2;r++){let a=re(e,i(this,$)),o=i(this,f).measureBox(a);t=i(this,f).measureBox(i(this,k));let l=i(this,f).pos+o+t;for(let u of i(this,H)){u.offset=l;for(let{data:g}of u.samples)l+=g.byteLength,t+=g.byteLength}if(l<2**32)break;t>=2**32&&(i(this,k).largeSize=!0)}let s=re(e,i(this,$));i(this,f).writeBox(s),i(this,k).size=t,i(this,f).writeBox(i(this,k));for(let r of i(this,H))for(let a of r.samples)i(this,f).write(a.data),a.data=null}else if(i(this,h).fastStart==="fragmented"){let t=i(this,f).pos,s=ti(e);i(this,f).writeBox(s);let r=i(this,f).pos-t;i(this,f).seek(i(this,f).pos-4),i(this,f).writeU32(r)}else{let t=i(this,f).offsets.get(i(this,k)),s=i(this,f).pos-t;i(this,k).size=s,i(this,k).largeSize=s>=2**32,i(this,f).patchBox(i(this,k));let r=re(e,i(this,$));if(typeof i(this,h).fastStart=="object"){i(this,f).seek(i(this,fe)),i(this,f).writeBox(r);let a=t-i(this,f).pos;i(this,f).writeBox(ct(a))}else i(this,f).writeBox(r)}m(this,q,te).call(this),i(this,f).finalize(),C(this,Y,!0)}};return h=new WeakMap,f=new WeakMap,fe=new WeakMap,k=new WeakMap,T=new WeakMap,S=new WeakMap,$=new WeakMap,H=new WeakMap,Oe=new WeakMap,R=new WeakMap,P=new WeakMap,Y=new WeakMap,Me=new WeakSet,Qe=function(e){if(typeof e!="object")throw new TypeError("The muxer requires an options object to be passed to its constructor.");if(!(e.target instanceof ae))throw new TypeError("The target must be provided and an instance of Target.");if(e.video){if(!mi.includes(e.video.codec))throw new TypeError(`Unsupported video codec: ${e.video.codec}`);if(!Number.isInteger(e.video.width)||e.video.width<=0)throw new TypeError(`Invalid video width: ${e.video.width}. Must be a positive integer.`);if(!Number.isInteger(e.video.height)||e.video.height<=0)throw new TypeError(`Invalid video height: ${e.video.height}. Must be a positive integer.`);const t=e.video.rotation;if(typeof t=="number"&&![0,90,180,270].includes(t))throw new TypeError(`Invalid video rotation: ${t}. Has to be 0, 90, 180 or 270.`);if(Array.isArray(t)&&(t.length!==9||t.some(s=>typeof s!="number")))throw new TypeError(`Invalid video transformation matrix: ${t.join()}`);if(e.video.frameRate!==void 0&&(!Number.isInteger(e.video.frameRate)||e.video.frameRate<=0))throw new TypeError(`Invalid video frame rate: ${e.video.frameRate}. Must be a positive integer.`)}if(e.audio){if(!pi.includes(e.audio.codec))throw new TypeError(`Unsupported audio codec: ${e.audio.codec}`);if(!Number.isInteger(e.audio.numberOfChannels)||e.audio.numberOfChannels<=0)throw new TypeError(`Invalid number of audio channels: ${e.audio.numberOfChannels}. Must be a positive integer.`);if(!Number.isInteger(e.audio.sampleRate)||e.audio.sampleRate<=0)throw new TypeError(`Invalid audio sample rate: ${e.audio.sampleRate}. Must be a positive integer.`)}if(e.firstTimestampBehavior&&!wi.includes(e.firstTimestampBehavior))throw new TypeError(`Invalid first timestamp behavior: ${e.firstTimestampBehavior}`);if(typeof e.fastStart=="object"){if(e.video){if(e.fastStart.expectedVideoChunks===void 0)throw new TypeError("'fastStart' is an object but is missing property 'expectedVideoChunks'.");if(!Number.isInteger(e.fastStart.expectedVideoChunks)||e.fastStart.expectedVideoChunks<0)throw new TypeError("'expectedVideoChunks' must be a non-negative integer.")}if(e.audio){if(e.fastStart.expectedAudioChunks===void 0)throw new TypeError("'fastStart' is an object but is missing property 'expectedAudioChunks'.");if(!Number.isInteger(e.fastStart.expectedAudioChunks)||e.fastStart.expectedAudioChunks<0)throw new TypeError("'expectedAudioChunks' must be a non-negative integer.")}}else if(![!1,"in-memory","fragmented"].includes(e.fastStart))throw new TypeError("'fastStart' option must be false, 'in-memory', 'fragmented' or an object.");if(e.minFragmentDuration!==void 0&&(!Number.isFinite(e.minFragmentDuration)||e.minFragmentDuration<0))throw new TypeError("'minFragmentDuration' must be a non-negative number.")},Be=new WeakSet,Je=function(){if(i(this,f).writeBox(pt({holdsAvc:i(this,h).video?.codec==="avc",fragmented:i(this,h).fastStart==="fragmented"})),C(this,fe,i(this,f).pos),i(this,h).fastStart==="in-memory")C(this,k,Se(!1));else if(i(this,h).fastStart!=="fragmented"){if(typeof i(this,h).fastStart=="object"){let e=m(this,Ie,Ye).call(this);i(this,f).seek(i(this,f).pos+e)}C(this,k,Se(!0)),i(this,f).writeBox(i(this,k))}m(this,q,te).call(this)},Ie=new WeakSet,Ye=function(){if(typeof i(this,h).fastStart!="object")return;let e=0,t=[i(this,h).fastStart.expectedVideoChunks,i(this,h).fastStart.expectedAudioChunks];for(let s of t)s&&(e+=8*Math.ceil(.6666666666666666*s),e+=4*s,e+=12*Math.ceil(.6666666666666666*s),e+=4*s,e+=8*s);return e+=4096,e},De=new WeakSet,et=function(){if(i(this,h).video&&C(this,T,{id:1,info:{type:"video",codec:i(this,h).video.codec,width:i(this,h).video.width,height:i(this,h).video.height,rotation:i(this,h).video.rotation??0,decoderConfig:null},timescale:i(this,h).video.frameRate??57600,samples:[],finalizedChunks:[],currentChunk:null,firstDecodeTimestamp:void 0,lastDecodeTimestamp:-1,timeToSampleTable:[],compositionTimeOffsetTable:[],lastTimescaleUnits:null,lastSample:null,compactlyCodedChunkTable:[]}),i(this,h).audio&&(C(this,S,{id:i(this,h).video?2:1,info:{type:"audio",codec:i(this,h).audio.codec,numberOfChannels:i(this,h).audio.numberOfChannels,sampleRate:i(this,h).audio.sampleRate,decoderConfig:null},timescale:i(this,h).audio.sampleRate,samples:[],finalizedChunks:[],currentChunk:null,firstDecodeTimestamp:void 0,lastDecodeTimestamp:-1,timeToSampleTable:[],compositionTimeOffsetTable:[],lastTimescaleUnits:null,lastSample:null,compactlyCodedChunkTable:[]}),i(this,h).audio.codec==="aac")){let e=m(this,Ue,tt).call(this,2,i(this,h).audio.sampleRate,i(this,h).audio.numberOfChannels);i(this,S).info.decoderConfig={codec:i(this,h).audio.codec,description:e,numberOfChannels:i(this,h).audio.numberOfChannels,sampleRate:i(this,h).audio.sampleRate}}},Ue=new WeakSet,tt=function(e,t,s){let a=[96e3,88200,64e3,48e3,44100,32e3,24e3,22050,16e3,12e3,11025,8e3,7350].indexOf(t),o=s,l="";l+=e.toString(2).padStart(5,"0"),l+=a.toString(2).padStart(4,"0"),a===15&&(l+=t.toString(2).padStart(24,"0")),l+=o.toString(2).padStart(4,"0");let u=Math.ceil(l.length/8)*8;l=l.padEnd(u,"0");let g=new Uint8Array(l.length/8);for(let b=0;b<l.length;b+=8)g[b/8]=parseInt(l.slice(b,b+8),2);return g},ue=new WeakSet,xe=function(e,t,s,r,a,o,l){let u=r/1e6,g=(r-(l??0))/1e6,b=a/1e6,U=m(this,We,it).call(this,u,g,e);return u=U.presentationTimestamp,g=U.decodeTimestamp,o?.decoderConfig&&(e.info.decoderConfig===null?e.info.decoderConfig=o.decoderConfig:Object.assign(e.info.decoderConfig,o.decoderConfig)),{presentationTimestamp:u,decodeTimestamp:g,duration:b,data:t,size:t.byteLength,type:s,timescaleUnitsToNextSample:O(b,e.timescale)}},M=new WeakSet,I=function(e,t){i(this,h).fastStart!=="fragmented"&&e.samples.push(t);const s=O(t.presentationTimestamp-t.decodeTimestamp,e.timescale);if(e.lastTimescaleUnits!==null){let a=O(t.decodeTimestamp,e.timescale,!1),o=Math.round(a-e.lastTimescaleUnits);if(e.lastTimescaleUnits+=o,e.lastSample.timescaleUnitsToNextSample=o,i(this,h).fastStart!=="fragmented"){let l=se(e.timeToSampleTable);l.sampleCount===1?(l.sampleDelta=o,l.sampleCount++):l.sampleDelta===o?l.sampleCount++:(l.sampleCount--,e.timeToSampleTable.push({sampleCount:2,sampleDelta:o}));const u=se(e.compositionTimeOffsetTable);u.sampleCompositionTimeOffset===s?u.sampleCount++:e.compositionTimeOffsetTable.push({sampleCount:1,sampleCompositionTimeOffset:s})}}else e.lastTimescaleUnits=0,i(this,h).fastStart!=="fragmented"&&(e.timeToSampleTable.push({sampleCount:1,sampleDelta:O(t.duration,e.timescale)}),e.compositionTimeOffsetTable.push({sampleCount:1,sampleCompositionTimeOffset:s}));e.lastSample=t;let r=!1;if(!e.currentChunk)r=!0;else{let a=t.presentationTimestamp-e.currentChunk.startTimestamp;if(i(this,h).fastStart==="fragmented"){let o=i(this,T)??i(this,S);const l=i(this,h).minFragmentDuration??1;e===o&&t.type==="key"&&a>=l&&(r=!0,m(this,me,Fe).call(this))}else r=a>=.5}r&&(e.currentChunk&&m(this,ee,de).call(this,e),e.currentChunk={startTimestamp:t.presentationTimestamp,samples:[]}),e.currentChunk.samples.push(t)},We=new WeakSet,it=function(e,t,s){const r=i(this,h).firstTimestampBehavior==="strict",a=s.lastDecodeTimestamp===-1;if(r&&a&&t!==0)throw new Error(`The first chunk for your media track must have a timestamp of 0 (received DTS=${t}).Non-zero first timestamps are often caused by directly piping frames or audio data from a MediaStreamTrack into the encoder. Their timestamps are typically relative to the age of thedocument, which is probably what you want.
+
+If you want to offset all timestamps of a track such that the first one is zero, set firstTimestampBehavior: 'offset' in the options.
+`);if(i(this,h).firstTimestampBehavior==="offset"||i(this,h).firstTimestampBehavior==="cross-track-offset"){s.firstDecodeTimestamp===void 0&&(s.firstDecodeTimestamp=t);let l;i(this,h).firstTimestampBehavior==="offset"?l=s.firstDecodeTimestamp:l=Math.min(i(this,T)?.firstDecodeTimestamp??1/0,i(this,S)?.firstDecodeTimestamp??1/0),t-=l,e-=l}if(t<s.lastDecodeTimestamp)throw new Error(`Timestamps must be monotonically increasing (DTS went from ${s.lastDecodeTimestamp*1e6} to ${t*1e6}).`);return s.lastDecodeTimestamp=t,{presentationTimestamp:e,decodeTimestamp:t}},ee=new WeakSet,de=function(e){if(i(this,h).fastStart==="fragmented")throw new Error("Can't finalize individual chunks if 'fastStart' is set to 'fragmented'.");if(e.currentChunk){if(e.finalizedChunks.push(e.currentChunk),i(this,H).push(e.currentChunk),(e.compactlyCodedChunkTable.length===0||se(e.compactlyCodedChunkTable).samplesPerChunk!==e.currentChunk.samples.length)&&e.compactlyCodedChunkTable.push({firstChunk:e.finalizedChunks.length,samplesPerChunk:e.currentChunk.samples.length}),i(this,h).fastStart==="in-memory"){e.currentChunk.offset=0;return}e.currentChunk.offset=i(this,f).pos;for(let t of e.currentChunk.samples)i(this,f).write(t.data),t.data=null;m(this,q,te).call(this)}},me=new WeakSet,Fe=function(e=!0){if(i(this,h).fastStart!=="fragmented")throw new Error("Can't finalize a fragment unless 'fastStart' is set to 'fragmented'.");let t=[i(this,T),i(this,S)].filter(u=>u&&u.currentChunk);if(t.length===0)return;let s=ut(this,Oe)._++;if(s===1){let u=re(t,i(this,$),!0);i(this,f).writeBox(u)}let r=i(this,f).pos,a=$e(s,t);i(this,f).writeBox(a);{let u=Se(!1),g=0;for(let U of t)for(let ie of U.currentChunk.samples)g+=ie.size;let b=i(this,f).measureBox(u)+g;b>=4294967296&&(u.largeSize=!0,b=i(this,f).measureBox(u)+g),u.size=b,i(this,f).writeBox(u)}for(let u of t){u.currentChunk.offset=i(this,f).pos,u.currentChunk.moofOffset=r;for(let g of u.currentChunk.samples)i(this,f).write(g.data),g.data=null}let o=i(this,f).pos;i(this,f).seek(i(this,f).offsets.get(a));let l=$e(s,t);i(this,f).writeBox(l),i(this,f).seek(o);for(let u of t)u.finalizedChunks.push(u.currentChunk),i(this,H).push(u.currentChunk),u.currentChunk=null;e&&m(this,q,te).call(this)},q=new WeakSet,te=function(){i(this,f)instanceof ze&&i(this,f).flush()},pe=new WeakSet,Ne=function(){if(i(this,Y))throw new Error("Cannot add new video or audio chunks after the file has been finalized.")},ft(Re)})();typeof module=="object"&&typeof module.exports=="object"&&Object.assign(module.exports,Mp4Muxer);
 
 /* ============================================================
    BOND-LINE EDITOR
@@ -1859,23 +1967,31 @@ if (typeof module !== 'undefined' && module.exports) module.exports = { Ops, pre
 
 (function () {
   const $ = function (id) { return document.getElementById(id); };
-  const STATE_VERSION = 2;                        // raise when the starting state changes, so saved state from before is dropped
+  const STATE_VERSION = 4;                        // raise when the starting state changes, so saved state from before is dropped
   const LS_KEY = 'molecule-stereogram.v' + STATE_VERSION;
   const START_EXAMPLE = 'psilocybin';
+  const DEPTH = 0.25;                             // fixed, shallow: how far the molecule stands out (0.2 flattest, 0.64 deepest)
   const TILT = 0.26;                              // the model leans toward the viewer a little
   const STAGE_BG = 0xff14100c;                    // ABGR
   const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   const settings = {
     view: 'parallel', dots: 'frozen', palette: 'confetti',
-    playing: !reduceMotion, speed: 0.2, depth: 0.5, strip: 98, dot: 1, showH: true,      // strip is narrowed to fit small screens
-    fade: 0.85,                                   // how quickly the molecule's echoes die away to either side
-    pattern: 'dots', zoom: 1.5,                   // 'dots', or 'custom' for the viewer's own picture
+    playing: false, speed: 2 * Math.PI / 60, strip: 170, dot: 4, showH: true,              // strip is narrowed to fit small screens
+    flow: true,                                   // ripple the whole pattern while the molecule turns
+    relief: 'flat',                               // background shape: flat, waves, ripples or bumps
+    picMotion: 'still',                           // picture patterns: still, drift (slides through the strips) or shimmer (jumps every frame)
+    atom: 0.05, bond: 1.6,                          // model style: 0 = ball and stick, 1 = space-filling; bond thickness multiplier
+    pattern: 'micrograph-01', zoom: 1,                 // 'dots', a built-in picture id from patterns.js, or 'own-N' for one of the viewer's own
   };
   const PALETTES = {
     ink: ['#0d1117', '#f2f4f3'],
     confetti: ['#101820', '#f2aa4c', '#e94f37', '#3f88c5', '#f6f7eb', '#44bba4'],
     sea: ['#03254c', '#1167b1', '#2a9df4', '#d0efff', '#0b132b', '#7fd1c7'],
+    fire: ['#1a0500', '#7a1200', '#d9340b', '#ff7b00', '#ffc531', '#fff3c4'],
+    forest: ['#03200f', '#0a7d33', '#17c653', '#7df25c', '#e2ff9a', '#00a98f'],
+    aurora: ['#0b1026', '#1b3a6b', '#19b79a', '#7af0b2', '#8a4fd8', '#f0e9ff'],
+    sunset: ['#1b1b3a', '#7b2869', '#d9486e', '#ff8a5c', '#ffd27d', '#2a0f3a'],
   };
   function abgr(hex) { const n = parseInt(hex.slice(1), 16); return (0xff000000 | ((n & 0xff) << 16) | (n & 0xff00) | (n >> 16)) >>> 0; }
   const textures = {};
@@ -1883,11 +1999,46 @@ if (typeof module !== 'undefined' && module.exports) module.exports = { Ops, pre
     if (!textures[settings.palette]) textures[settings.palette] = makeDotTexture(512, PALETTES[settings.palette].map(abgr), 11);
     return textures[settings.palette];
   }
+  /* Twinkling dots: a copy of the dot field in which a share of the dots is redrawn every frame.
+     The whole picture then flickers gently, which hides the movement of the echoes without
+     redrawing everything the way full shimmer does. */
+  const TWINKLE = 0.08;                           // share of dots redrawn per frame at 30 frames a second
+  let twinkleField = null;
+  function twinkleTexture(share) {
+    const cols = PALETTES[settings.palette].map(abgr);
+    if (!twinkleField || twinkleField.palette !== settings.palette) twinkleField = { palette: settings.palette, tex: texture().slice() };
+    const t = twinkleField.tex, n = Math.round(t.length * share);
+    for (let i = 0; i < n; i++) t[(Math.random() * t.length) | 0] = cols[(Math.random() * cols.length) | 0];
+    return t;
+  }
 
   /* ---------- picture patterns ---------- */
-  let customImage = null, tileCache = null;
+  const PICTURES = typeof PATTERN_PICTURES !== 'undefined' && Array.isArray(PATTERN_PICTURES) ? PATTERN_PICTURES : [];   // patterns.js, if present
+  const DRAWN = typeof DRAWN_PATTERNS !== 'undefined' ? DRAWN_PATTERNS : [];          // fractals and kaleidoscopes the page draws itself
+  function builtInPattern(id) { return PICTURES.concat(DRAWN).filter(function (q) { return q.id === id; })[0] || null; }
+  function drawnSource(q) {                       // draws one of them and hands it back as a picture address
+    const W = 640, H = 480, c = document.createElement('canvas');
+    c.width = W; c.height = H;
+    c.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(drawPattern(q, W, H).buffer), W, H), 0, 0);
+    return c.toDataURL('image/png');
+  }
+  /* Picture motion. The picture sits in its strip at an offset, given as fractions of the strip's width and
+     height. Drifting slides it steadily; shimmering throws it somewhere new on every frame. Both move the
+     whole pattern at once, in every row, and leave the depth alone. */
+  const DRIFT_X = 0.14, DRIFT_Y = 0.09;           // strips per second
+  let driftClock = 0;
+  function pictureMoving() { return settings.picMotion !== 'still' && !!patternImage(); }
+  function pictureShift() {
+    if (settings.picMotion === 'shimmer') return [Math.random(), Math.random()];
+    if (settings.picMotion === 'drift') return [driftClock * DRIFT_X, driftClock * DRIFT_Y];
+    return [0, 0];
+  }
+  const pictureImages = {};
+  const ownImages = {};                           // the viewer's own pictures, kept for as long as the tab is open
+  let ownCount = 0, tileCache = null;
+  const OWN_MAX = 40;
   function patternImage() {
-    const im = settings.pattern === 'custom' ? customImage : null;
+    const im = ownImages[settings.pattern] || pictureImages[settings.pattern] || null;
     return im && im.complete && im.naturalWidth ? im : null;
   }
   /* One strip of the picture, exactly tw pixels wide, as ABGR pixels. Its left and top edges are cross-faded
@@ -1917,7 +2068,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = { Ops, pre
     }
     return { tile: tile, tw: tw, th: th };
   }
-  function liveTile(tw, hs) {
+  function liveTile(tw, hs) {                     // hs: grid steps per CSS pixel across
     const im = patternImage();
     if (!im) return null;
     const key = settings.pattern + '|' + tw + '|' + hs + '|' + settings.zoom + '|' + im.src.length;
@@ -1927,6 +2078,11 @@ if (typeof module !== 'undefined' && module.exports) module.exports = { Ops, pre
     }
     return tileCache;
   }
+
+  /* Spin speed slider: 0 is one turn a minute, 1 is one turn in three seconds, evenly spaced by ratio in between. */
+  const SLOWEST = 60, FASTEST = 3;                // seconds per turn
+  function sliderToSpeed(v) { return 2 * Math.PI / (SLOWEST * Math.pow(FASTEST / SLOWEST, v)); }
+  function speedToSlider(sp) { return Math.log(2 * Math.PI / sp / SLOWEST) / Math.log(FASTEST / SLOWEST); }
 
   let editor, model = { atoms: [], bonds: [] }, extents = null;
   let Q = [1, 0, 0, 0, 1, 0, 0, 0, 1];
@@ -1986,13 +2142,14 @@ if (typeof module !== 'undefined' && module.exports) module.exports = { Ops, pre
     const over = P.over.some(function (x) { return x; });
     $('warn').hidden = !over;
     $('model-empty').hidden = mol.atoms.length > 0;
-    if (stage.stereo) gifInfo();
+    if (stage.stereo) exportUI();
     $('build-ms').textContent = !mol.atoms.length ? '' : reference ? 'Showing the reference conformer for this example.'
       : 'Shape solved by the built-in force field in ' + Math.max(1, Math.round(performance.now() - t0)) + ' ms.';
     save();
   }
+  function applyStyle() { STYLE.atom = settings.atom; STYLE.bond = settings.bond; extents = null; dirty = true; }
   function getExtents() {
-    if (!extents) extents = modelExtents(model, Q, settings.showH);
+    if (!extents) extents = modelExtents(model, Q, settings.showH, TILT);
     return extents;
   }
 
@@ -2003,7 +2160,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = { Ops, pre
     const dpr = window.devicePixelRatio || 1;
     const cssW = Math.round(r.width), cssH = Math.round(r.height);
     let W, H, hs = 1;
-    if (kind === 'stereo') { hs = dpr >= 1.5 && cssW * 2 * cssH <= 2.8e6 ? 2 : 1; W = cssW * hs; H = cssH; }
+    if (kind === 'stereo') { hs = dpr >= 1.5 && cssW * 2 * cssH <= 1.7e6 ? 2 : 1; W = cssW * hs; H = cssH; }
     else { const k = cssW * cssH * 4 > 1.4e6 ? 1 : 2; W = cssW * k; H = cssH * k; hs = k; }
     canvas.width = W; canvas.height = H;
     if (kind === 'stereo') canvas.style.imageRendering = Number.isInteger(dpr) ? 'pixelated' : 'auto';
@@ -2022,6 +2179,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = { Ops, pre
     }
     if (editor) editor.resize();
     dirty = true;
+    exportUI();
   }
   function onScreen(el) { const r = el.getBoundingClientRect(); return r.bottom > 0 && r.top < (window.innerHeight || 1e4); }
 
@@ -2034,18 +2192,49 @@ if (typeof module !== 'undefined' && module.exports) module.exports = { Ops, pre
     paintModel(S.out32, S.R, STAGE_BG, 0, Rd);
     S.ctx.putImageData(S.img, 0, 0);
   }
-  /* How big the molecule is drawn in a stereogram cssW x cssH (k scales the margins with the picture). */
+  /* How big the molecule is drawn in a stereogram cssW x cssH, and how far down it is moved. The molecule is
+     sized so that the highest and lowest points it reaches anywhere in a full turn span FILL of the picture's
+     height, with the same gap above and below, so it does not grow, shrink or bob as it spins. A molecule that
+     is much wider than it is tall is limited by the width instead: it has to stay clear of the outer strips. */
+  const FILL = 0.9;
   function stereoFit(cssW, cssH, strip, k) {
-    const e = getExtents(), Rv = e.ry * Math.cos(TILT) + e.rxz * Math.sin(TILT), Rd = e.rxz * Math.cos(TILT) + e.ry * Math.sin(TILT);
-    return { s: Math.max(6 * k, Math.min((cssW / 2 - strip * 0.8) / e.rxz, (cssH / 2 - 32 * k) / Rv, 84 * k)), Rd: Rd };
+    const e = getExtents(), Rd = e.rxz * Math.cos(TILT) + e.ry * Math.sin(TILT);
+    const s = Math.max(6 * k, Math.min((cssW / 2 - strip * 0.8) / e.rxz, FILL * cssH / (e.top - e.bottom)));
+    return { s: s, Rd: Rd, dy: (e.top + e.bottom) / 2 * s };
   }
   function liveK() { return stage.stereo ? Math.max(1, stage.stereo.cssH / 520) : 1; }
-  function drawStereo(M) {
+  /* Smoothness. Every row rounds its depth steps at a different point, which already turns terraces into
+     curves. Picture patterns can go further: the stereogram is worked out on a grid 2 or 3 times finer
+     than the screen and averaged down. While things move, that grid is as fine as this computer can keep
+     up with; once the picture is still it is redrawn at the finest setting. Dots stay on the screen grid,
+     because averaging would blur them only where the molecule is and give its outline away. */
+  let osLive = 1, osTime = 0, osCool = 0, refineAt = 0;
+  /* Flowing background. Depth is carried by sideways shifts only, so a turning molecule can disturb the
+     pattern only in its own rows, to its left and right. With flow on, the whole pattern ripples as the
+     molecule turns (two ripple cycles per full turn), so that band of movement no longer stands out. */
+  let turned = 0;                                 // how far the molecule has turned about the vertical axis, radians
+  /* Background shape. A shaped background sits in the back part of the depth range (RELIEF of it) and the
+     molecule is kept in front of its highest point. It rolls with the same phase as the flow. */
+  const RELIEF = 0.2, RELIEF_SCALE = { waves: 1.2, ripples: 1.0, bumps: 1.3 };
+  function reliefFor(stripCss, sx, phase) {
+    const f = RELIEF_SCALE[settings.relief];
+    return f ? { kind: settings.relief, amp: RELIEF, lx: f * stripCss * sx, ly: f * stripCss, phase: settings.flow ? phase : 0 } : null;
+  }
+  function modelFloor() { return RELIEF_SCALE[settings.relief] ? 0.1 + RELIEF : 0.1; }
+  function flowFor(sepGrid, stripCss, phase) { return { ampX: 0.035 * sepGrid, ampY: 0.03 * stripCss, phase: phase }; }
+  function finestOs(W) { return Math.max(1, Math.min(3, Math.floor(7200 / W))); }
+  function tuneOs(ms, W) {
+    osTime = osTime ? osTime * 0.8 + ms * 0.2 : ms;
+    if (osCool > 0) { osCool--; return; }
+    if (osTime > 24 && osLive > 1) { osLive--; osTime = 0; osCool = 45; }
+    else if (osLive < finestOs(W) && osTime * (osLive + 1) / osLive < 14) { osLive++; osTime = 0; osCool = 45; }
+  }
+  function drawStereo(M, still) {
     const S = stage.stereo;
     if (!S) return;
     const strip = settings.strip, hs = S.hs, k = liveK();
     const fit = stereoFit(S.cssW, S.cssH, strip, k);
-    rasterize(S.R, model, M, fit.s * hs, fit.s, settings.showH);
+    rasterize(S.R, model, M, fit.s * hs, fit.s, settings.showH, 3.5 / fit.s, fit.dy);
     const ctx = S.ctx;
     if (reveal) {
       paintModel(S.out32, S.R, STAGE_BG, 0, fit.Rd);
@@ -2053,16 +2242,22 @@ if (typeof module !== 'undefined' && module.exports) module.exports = { Ops, pre
       return;
     }
     const crossed = settings.view === 'cross', E = 2 * strip * hs;
-    const pic = liveTile(stereoSeparation(crossed ? 1 : 0, E, settings.depth), hs);
-    const shimmer = settings.dots === 'shimmer' && !pic;
+    const os = !patternImage() ? 1 : still ? finestOs(S.W) : Math.min(osLive, finestOs(S.W));
+    const pic = liveTile(stereoBackgroundSep(E, DEPTH, crossed, os), hs * os);
+    const shimmer = settings.dots === 'shimmer' && !pic, twinkle = settings.dots === 'twinkle' && !pic;
+    const shift = pic ? pictureShift() : [0, 0];
+    const t0 = performance.now();
     const sep = stereogram(S.out32, S.R, {
-      E: E, mu: settings.depth, crossed: crossed,
-      zMid: 0, zHalf: fit.Rd, zFloor: 0.1, tex: texture(), texW: 512, texH: 512,
+      flow: settings.flow && !shimmer ? flowFor(stereoBackgroundSep(E, DEPTH, crossed, os), strip, 2 * turned) : null,
+      relief: reliefFor(strip, hs, 2 * turned),
+      E: E, mu: DEPTH, crossed: crossed, os: os, phase: shimmer ? Math.random() : 0,
+      zMid: 0, zHalf: fit.Rd, zFloor: modelFloor(), tex: twinkle ? twinkleTexture(TWINKLE) : texture(), texW: 512, texH: 512,
       ox: shimmer ? (Math.random() * 512) | 0 : frozenOffset.x, oy: shimmer ? (Math.random() * 512) | 0 : frozenOffset.y,
       dot: settings.dot * hs, dotY: settings.dot,
       tile: pic ? pic.tile : null, tileW: pic ? pic.tw : 0, tileH: pic ? pic.th : 0,
-      fade: shimmer ? 0 : settings.fade,          // fresh dots every frame hide the echoes by themselves
+      tileOX: pic ? Math.round(shift[0] * pic.tw) : 0, tileOY: pic ? Math.round(shift[1] * pic.th) : 0,
     });
+    if (!still && pic) tuneOs(performance.now() - t0, S.W);
     ctx.putImageData(S.img, 0, 0);
     /* two guide dots, exactly one background repeat apart */
     for (let d = -1; d <= 1; d += 2) {
@@ -2106,142 +2301,207 @@ if (typeof module !== 'undefined' && module.exports) module.exports = { Ops, pre
     else setTimeout(resizeAll, 80);
   });
 
-  /* ---------- animated GIF export: one full turn, looping ---------- */
-  const gif = { busy: false, cancel: false, blob: null, url: null, downloads: null, name: 'molecule-stereogram.gif' };
+  /* ---------- export: a movie of one full turn while spinning, a picture of the current view when paused ---------- */
+  const FPS = 30;
+  const xp = { state: 'idle', cancel: false, progress: 0, note: '', status: '', blob: null, url: null, name: '', downloads: null };
   let exporting = false;
-  function gifPlan() {
+  function spinningNow() { return settings.playing && model.atoms.length > 0; }
+  /* Exports are the size of the picture in the window, in CSS pixels. A movie needs even numbers. */
+  function exportPlan(movie) {
     const S = stage.stereo;
     if (!S) return null;
-    const W = +$('gif-width').value, ratio = W / S.cssW, N = +$('gif-frames').value;
-    const delay = Math.max(2, Math.round(2 * Math.PI / settings.speed * 100 / N));      // hundredths of a second per frame
-    return { W: W, H: Math.max(40, Math.round(S.cssH * ratio)), N: N, delay: delay, seconds: delay * N / 100,
-      strip: Math.max(16, Math.round(settings.strip * ratio)), k: Math.max(0.5, liveK() * ratio) };
+    const N = Math.max(2, Math.round(2 * Math.PI / settings.speed * FPS));
+    return { W: movie ? S.cssW & ~1 : S.cssW, H: movie ? S.cssH & ~1 : S.cssH, N: N, seconds: N / FPS, strip: settings.strip, k: liveK() };
   }
-  function gifContext(plan) {
-    const c = { Q0: Q.slice(), R: makeRaster(plan.W, plan.H), out32: new Uint32Array(plan.W * plan.H), px: new Uint8Array(plan.W * plan.H),
-      prev: new Uint8Array(plan.W * plan.H), tile: null, tex: texture(), pal: null, map: null };
+  function exportContext(plan) {
+    const canvas = document.createElement('canvas');
+    canvas.width = plan.W; canvas.height = plan.H;
+    const ctx = canvas.getContext('2d'), img = ctx.createImageData(plan.W, plan.H);
+    const c = { Q0: Q.slice(), phase0: 2 * turned, canvas: canvas, ctx: ctx, img: img, out32: new Uint32Array(img.data.buffer),
+      R: makeRaster(plan.W, plan.H), tile: null, tex: texture(), twinkle: settings.dots === 'twinkle' ? TWINKLE : 0, os: 1,
+      shift0: pictureShift(),
+      /* a drifting picture must be back where it began when the movie ends: a whole number of strips */
+      driftX: Math.max(1, Math.round(plan.seconds * DRIFT_X)), driftY: Math.max(1, Math.round(plan.seconds * DRIFT_Y)) };
     const im = patternImage();
-    if (im) {
-      const t = buildTile(im, stereoSeparation(settings.view === 'cross' ? 1 : 0, 2 * plan.strip, settings.depth), 1);
+    if (im) {                                     // exported pictures always use the finest depth grid
+      c.os = finestOs(plan.W);
+      const t = buildTile(im, stereoBackgroundSep(2 * plan.strip, DEPTH, settings.view === 'cross', c.os), c.os);
       c.tile = t.tile; c.tileW = t.tw; c.tileH = t.th;
     }
     return c;
   }
-  /* rows that differ from the previous frame (the whole picture for the first frame) */
-  function gifBand(c, plan, first) {
-    const W = plan.W, H = plan.H, a = c.px, b = c.prev;
-    let y0 = 0, y1 = H - 1;
-    if (!first) {
-      const differs = function (y) { for (let i = y * W, e = i + W; i < e; i++) if (a[i] !== b[i]) return true; return false; };
-      while (y0 < H - 1 && !differs(y0)) y0++;
-      while (y1 > y0 && !differs(y1)) y1--;
-    }
-    b.set(a);
-    return [y0, y1];
-  }
-  function gifFrame(plan, c, i) {
-    const W = plan.W, H = plan.H;
-    const M = matMul(rotX(TILT), matMul(rotY(2 * Math.PI * i / plan.N), c.Q0));
+  /* Draws the view turned by angle from where the export began into c.canvas. */
+  function exportFrame(plan, c, angle, first) {
+    const part = angle / (2 * Math.PI);            // how far through the turn this frame is
+    const shift = !c.tile ? [0, 0] : settings.picMotion === 'shimmer' && !first ? [Math.random(), Math.random()]
+      : settings.picMotion === 'drift' ? [c.shift0[0] + c.driftX * part, c.shift0[1] + c.driftY * part] : c.shift0;
+    const W = plan.W, H = plan.H, crossed = settings.view === 'cross';
+    const M = matMul(rotX(TILT), matMul(rotY(angle), c.Q0));
     const fit = stereoFit(W, H, plan.strip, plan.k), shimmer = settings.dots === 'shimmer' && !c.tile;
-    rasterize(c.R, model, M, fit.s, fit.s, settings.showH);
+    rasterize(c.R, model, M, fit.s, fit.s, settings.showH, 3.5 / fit.s, fit.dy);
+    if (reveal) { paintModel(c.out32, c.R, STAGE_BG, 0, fit.Rd); c.ctx.putImageData(c.img, 0, 0); return; }
+    if (c.twinkle && !c.tile) c.tex = twinkleTexture(first ? 0 : c.twinkle);
     const sep = stereogram(c.out32, c.R, {
-      E: 2 * plan.strip, mu: settings.depth, crossed: settings.view === 'cross',
-      zMid: 0, zHalf: fit.Rd, zFloor: 0.1, tex: c.tex, texW: 512, texH: 512,
+      flow: settings.flow && !shimmer ? flowFor(stereoBackgroundSep(2 * plan.strip, DEPTH, crossed, c.os), plan.strip, c.phase0 + 2 * angle) : null,
+      relief: reliefFor(plan.strip, 1, c.phase0 + 2 * angle),
+      E: 2 * plan.strip, mu: DEPTH, crossed: crossed, os: c.os, phase: shimmer ? Math.random() : 0,
+      zMid: 0, zHalf: fit.Rd, zFloor: modelFloor(), tex: c.tex, texW: 512, texH: 512,
       ox: shimmer ? (Math.random() * 512) | 0 : frozenOffset.x, oy: shimmer ? (Math.random() * 512) | 0 : frozenOffset.y,
       dot: settings.dot, dotY: settings.dot,
       tile: c.tile, tileW: c.tileW, tileH: c.tileH,
-      fade: shimmer ? 0 : settings.fade,
+      tileOX: c.tile ? Math.round(shift[0] * c.tileW) : 0, tileOY: c.tile ? Math.round(shift[1] * c.tileH) : 0,
     });
-    const px = c.px, out = c.out32;
-    if (!c.map) {                                 // a GIF holds 256 colours: choose them from the first frame
-      const q = quantizeColours(out, 254);
-      c.pal = q.palette.concat([[13, 17, 23], [255, 255, 255]]); c.dark = q.palette.length; c.white = c.dark + 1;
-      c.map = paletteMapper(q.palette);
+    const ctx = c.ctx, k = plan.k;
+    ctx.putImageData(c.img, 0, 0);
+    for (let d = -1; d <= 1; d += 2) {            // the two guide dots
+      const x = W / 2 + d * sep / 2, y = 15 * k;
+      ctx.fillStyle = '#0d1117'; ctx.beginPath(); ctx.arc(x, y, 8 * k, 0, 7); ctx.fill();
+      ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(x, y, 4.5 * k, 0, 7); ctx.fill();
     }
-    const map = c.map;
-    for (let j = 0; j < px.length; j++) px[j] = map(out[j]);
-    for (let d = -1; d <= 1; d += 2) {            // guide dots, drawn without smoothing so they stay in the palette
-      const cx = W / 2 + d * sep / 2, cy = 15 * plan.k, ro = 8 * plan.k, ri = 4.5 * plan.k;
-      for (let y = Math.max(0, Math.floor(cy - ro)); y <= Math.min(H - 1, Math.ceil(cy + ro)); y++) {
-        for (let x = Math.max(0, Math.floor(cx - ro)); x <= Math.min(W - 1, Math.ceil(cx + ro)); x++) {
-          const r = Math.hypot(x + 0.5 - cx, y + 0.5 - cy);
-          if (r <= ri) px[y * W + x] = c.white; else if (r <= ro) px[y * W + x] = c.dark;
-        }
-      }
-    }
-    return px;
   }
-  function megabytes(b) { return b < 1e5 ? Math.max(1, Math.round(b / 1e3)) + ' KB' : (b / 1e6).toFixed(1) + ' MB'; }
-  function gifInfo() {
-    const plan = gifPlan();
-    if (!plan || $('gif-panel').hidden || gif.busy) return;
-    if (!model.atoms.length) { $('gif-info').textContent = 'Draw a molecule first.'; $('gif-make').disabled = true; return; }
-    $('gif-make').disabled = false;
-    let c, one, first, later;
-    try {
-      c = gifContext(plan); gifFrame(plan, c, 0);
-      one = createGif(plan.W, plan.H, c.pal);
-      const b0 = one.bytes;
-      gifBand(c, plan, true); one.addFrame(c.px, plan.delay);
-      first = one.bytes - b0;
-      gifFrame(plan, c, 1); const band = gifBand(c, plan, false); one.addFrame(c.px, plan.delay, band[0], band[1]);
-      later = one.bytes - b0 - first;
-    } catch (e) { $('gif-info').textContent = 'This pattern cannot be exported here.'; return; }
-    $('gif-info').textContent = 'One full 360\u00b0 turn in ' + plan.seconds.toFixed(1) + ' s (set by Spin speed), looping forever. ' +
-      plan.W + ' \u00d7 ' + plan.H + ' px, about ' + megabytes(first + later * (plan.N - 1)) + '. Uses the viewing mode, pattern and depth chosen below.';
+  function megabytes(b) { return b < 1e5 ? Math.max(1, Math.round(b / 1e3)) + ' KB' : b < 1e7 ? (b / 1e6).toFixed(1) + ' MB' : Math.round(b / 1e6) + ' MB'; }
+  function exportName(ext) {
+    const F = molFormula(editor.getMol());
+    return (F.parts.map(function (p) { return p[0] + (p[1] > 1 ? p[1] : ''); }).join('') || 'molecule') + '-stereogram-' + settings.view + '.' + ext;
+  }
+  /* Movie data rate, in bits per pixel per frame. A stereogram is fine detail from edge to edge and the depth
+     lives in that detail, so it needs far more than ordinary video, and more the further the molecule turns
+     between frames. Measured with Chrome's H.264 encoder: a picture pattern keeps its strip-to-strip match at
+     about 0.45 at 60 s per turn and about 2 at 3 s per turn; 1 px random dots need about three times that and
+     4 px dots a little under twice; shimmering dots, which are new in every frame, need 6 at 1 px and 3 at 4 px. */
+  const MOVIE_MAX_BYTES = 3e8;
+  function movieBitrate(plan) {
+    const step = 360 / plan.N, motion = Math.pow(Math.max(1, step / 0.2), 0.46) * (RELIEF_SCALE[settings.relief] && settings.flow ? 1.4 : 1);
+    const picture = !!patternImage();
+    const d = settings.dot - 1;                    // bigger dots are coarser detail
+    const perPixel = reveal ? 0.15 : picture ? (settings.picMotion === 'shimmer' ? 3.5 : 0.45 * motion * (settings.picMotion === 'drift' ? 1.1 : 1)) : settings.dots === 'shimmer' ? 6 - d : (1.3 - 0.18 * d) * motion + (settings.dots === 'twinkle' ? 1 / settings.dot : 0);
+    return Math.round(Math.max(2e6, Math.min(1e8, MOVIE_MAX_BYTES * 8 / plan.seconds, plan.W * plan.H * FPS * perPixel)));
+  }
+  /* The first video format this browser can encode: H.264 (plays everywhere), then VP9 or AV1 in the same MP4 file. */
+  async function pickEncoder(W, H, bitrate) {
+    if (typeof VideoEncoder === 'undefined' || typeof VideoFrame === 'undefined') return null;
+    const level = W * H <= 2097152 && bitrate <= 2.5e7 ? '28' : '33';
+    const tries = [['avc1.6400' + level, 'avc'], ['avc1.4d00' + level, 'avc'], ['avc1.4200' + level, 'avc'], ['vp09.00.51.08', 'vp9'], ['av01.0.13M.08', 'av1']];
+    for (let i = 0; i < tries.length; i++) {
+      const cfg = { codec: tries[i][0], width: W, height: H, bitrate: bitrate, framerate: FPS, latencyMode: 'quality' };
+      if (tries[i][1] === 'avc') cfg.avc = { format: 'avc' };
+      try { const s = await VideoEncoder.isConfigSupported(cfg); if (s && s.supported) return { config: cfg, mux: tries[i][1] }; } catch (e) { /* try the next format */ }
+    }
+    return null;
   }
   function tick() { return new Promise(function (r) { setTimeout(r, 0); }); }
-  async function makeGif() {
-    const plan = gifPlan();
-    if (gif.busy || !plan || !model.atoms.length) return;
-    gif.busy = true; gif.cancel = false; exporting = true;
-    $('gif-make').disabled = true; $('gif-cancel').hidden = false; $('gif-result').hidden = true;
-    $('gif-progress').hidden = false; $('gif-progress').value = 0;
-    $('gif-info').textContent = 'Rendering ' + plan.N + ' frames\u2026';
-    let parts = null, bytes = 0;
-    try {
-      const c = gifContext(plan);
-      gifFrame(plan, c, 0);
-      const g = createGif(plan.W, plan.H, c.pal);
-      for (let i = 0; i < plan.N && !gif.cancel; i++) {
-        if (i) gifFrame(plan, c, i);
-        const band = gifBand(c, plan, i === 0);
-        g.addFrame(c.px, plan.delay, band[0], band[1]);
-        $('gif-progress').value = (i + 1) / plan.N;
-        if (i % 2) await tick();
-      }
-      if (!gif.cancel) { parts = g.finish(); bytes = g.bytes; }
-    } catch (e) { parts = null; gif.cancel = false; $('gif-info').textContent = 'The export failed. Try a smaller width or fewer frames.'; }
-    gif.busy = false; exporting = false; dirty = true;
-    $('gif-make').disabled = false; $('gif-cancel').hidden = true; $('gif-progress').hidden = true;
-    if (!parts) { if (gif.cancel) { $('gif-info').textContent = 'Export cancelled.'; } return; }
-    gif.blob = new Blob(parts, { type: 'image/gif' });
-    if (gif.url) URL.revokeObjectURL(gif.url);
-    gif.url = URL.createObjectURL(gif.blob);
-    const F = molFormula(editor.getMol());
-    gif.name = F.parts.map(function (p) { return p[0] + (p[1] > 1 ? p[1] : ''); }).join('') + '-stereogram-' + settings.view + '.gif';
-    $('gif-preview').src = gif.url; $('gif-preview').width = plan.W; $('gif-preview').height = plan.H;
-    $('gif-result').hidden = false;
-    $('gif-status').textContent = '';
-    $('gif-info').textContent = 'Done: ' + plan.W + ' \u00d7 ' + plan.H + ' px, ' + plan.N + ' frames, ' + plan.seconds.toFixed(1) + ' s loop, ' + megabytes(bytes) + '.';
+  function minutes(s) { return s < 90 ? Math.max(5, Math.round(s / 5) * 5) + ' s' : Math.round(s / 60) + ' min'; }
+  function exportUI() {
+    if (!$('xp-open')) return;
+    const movie = spinningNow(), busy = xp.state === 'busy', plan = exportPlan(movie), ok = !!plan && model.atoms.length > 0;
+    $('xp-open').textContent = movie ? 'Export movie' : 'Export image';
+    $('xp-go').textContent = movie ? 'Make movie' : 'Save image';
+    $('xp-go').hidden = busy; $('xp-go').disabled = !ok;
+    $('xp-cancel').hidden = !busy;
+    $('xp-progress').hidden = !busy; $('xp-progress').value = xp.progress;
+    $('xp-result').hidden = !xp.blob || busy;
+    $('xp-status').textContent = xp.status;
+    $('max-export').textContent = busy ? 'Cancel movie' : movie ? 'Make movie' : 'Save image';
+    $('max-export').disabled = !ok && !busy;
+    $('max-save').hidden = !xp.blob || busy;
+    $('max-note').textContent = busy ? xp.note : xp.status;
+    $('stereo-stage').classList.toggle('busy', busy);
+    let text;
+    if (busy) text = xp.note;
+    else if (!ok) text = 'Draw a molecule first.';
+    else if (movie) {
+      text = 'A ' + (plan.seconds % 1 ? plan.seconds.toFixed(1) : plan.seconds) + ' s movie of one full turn, as long as the Spin speed says. ' + plan.W + ' \u00d7 ' + plan.H +
+        ' px, the size of the picture in this window, ' + FPS + ' frames a second, about ' + megabytes(movieBitrate(plan) * plan.seconds / 8) +
+        ' (MP4). It ends exactly where it begins, so it loops without a jump.' +
+        (patternImage() || reveal ? '' : ' Random dots are hard on video: a picture pattern gives a much smaller, cleaner movie.') + ' Pause the spin to export a still image instead.';
+    } else {
+      text = 'A PNG image of the current view, ' + plan.W + ' \u00d7 ' + plan.H + ' px, the size of the picture in this window. Start the spin to export a movie of one full turn instead.';
+    }
+    $('xp-info').textContent = text;
   }
-  async function saveGif() {
-    if (!gif.blob) return;
-    const status = $('gif-status');
-    if (gif.downloads) {
-      try { await gif.downloads.save({ filename: gif.name, data: gif.blob }); status.textContent = 'Saved as ' + gif.name + '.'; }
-      catch (e) {
-        status.textContent = e && e.code === 'declined' ? 'Save cancelled.'
-          : e && e.code === 'rate_limited' ? 'A save prompt is already open. Answer it, then try again.'
-          : 'Saving is not available in this view. Right-click (or press and hold) the preview and choose Save image.';
+  async function makeMovie() {
+    const plan = exportPlan(true);
+    if (xp.state === 'busy' || !plan || !model.atoms.length) return;
+    xp.state = 'busy'; xp.cancel = false; xp.progress = 0; xp.status = ''; xp.note = 'Getting ready\u2026'; exporting = true;
+    exportUI();
+    let buffer = null, enc = null, problem = '';
+    try {
+      const bitrate = movieBitrate(plan), pick = await pickEncoder(plan.W, plan.H, bitrate);
+      if (!pick) problem = 'This browser cannot encode movie files. A current Chrome, Edge, Safari or Firefox can.';
+      else {
+        const target = new Mp4Muxer.ArrayBufferTarget();
+        const muxer = new Mp4Muxer.Muxer({ target: target, video: { codec: pick.mux, width: plan.W, height: plan.H, frameRate: FPS }, fastStart: 'in-memory' });
+        let failed = null;
+        enc = new VideoEncoder({ output: function (chunk, meta) { muxer.addVideoChunk(chunk, meta); }, error: function (e) { failed = e || new Error('encoder'); } });
+        enc.configure(pick.config);
+        const c = exportContext(plan), t0 = performance.now(), us = 1e6 / FPS;
+        for (let i = 0; i < plan.N && !xp.cancel; i++) {
+          exportFrame(plan, c, 2 * Math.PI * i / plan.N, i === 0);
+          const vf = new VideoFrame(c.canvas, { timestamp: Math.round(i * us), duration: Math.round(us) });
+          enc.encode(vf, { keyFrame: i % (2 * FPS) === 0 });
+          vf.close();
+          if (failed) throw failed;
+          if (i % 6 === 5 || i === plan.N - 1) {
+            const S = stage.stereo, left = (performance.now() - t0) / (i + 1) * (plan.N - i - 1) / 1000;
+            if (S) S.ctx.drawImage(c.canvas, 0, 0, S.W, S.H);        // show the frame being made
+            xp.progress = (i + 1) / plan.N;
+            xp.note = 'Making the movie: frame ' + (i + 1) + ' of ' + plan.N + (i < plan.N - 1 ? ', about ' + minutes(left) + ' left.' : '.') + ' Keep this tab in front.';
+            exportUI();
+          }
+          if (i % 2) await tick();
+          while (enc.encodeQueueSize > 4 && !failed && !xp.cancel) await tick();
+        }
+        if (!xp.cancel) {
+          await enc.flush();
+          if (failed) throw failed;
+          muxer.finalize(); buffer = target.buffer;
+        }
       }
+    } catch (e) { problem = 'The movie could not be made here. A smaller window or a faster spin makes a lighter movie.'; }
+    try { if (enc && enc.state !== 'closed') enc.close(); } catch (e) { /* already closed */ }
+    xp.state = 'idle'; exporting = false; dirty = true;
+    if (buffer) {
+      if (xp.url) URL.revokeObjectURL(xp.url);
+      xp.blob = new Blob([buffer], { type: 'video/mp4' });
+      xp.url = URL.createObjectURL(xp.blob);
+      xp.name = exportName('mp4');
+      const v = $('xp-video');
+      v.src = xp.url; v.width = plan.W; v.height = plan.H;
+      xp.status = 'Movie ready: ' + plan.W + ' \u00d7 ' + plan.H + ' px, ' + (plan.seconds % 1 ? plan.seconds.toFixed(1) : plan.seconds) + ' s, ' + megabytes(xp.blob.size) + '.';
+    } else xp.status = problem || 'Movie cancelled.';
+    exportUI();
+  }
+  async function saveBlob(blob, url, name, what) {
+    if (xp.downloads) {
+      try { await xp.downloads.save({ filename: name, data: blob }); xp.status = 'Saved as ' + name + '.'; }
+      catch (e) {
+        xp.status = e && e.code === 'declined' ? 'Save cancelled.'
+          : e && e.code === 'rate_limited' ? 'A save prompt is already open. Answer it, then try again.'
+          : e && e.code === 'too_large' ? 'That file is too large to save from this view. A smaller window or a faster spin makes a lighter one.'
+          : 'Saving is not available in this view. Open the page in a browser on a computer to save the ' + what + '.';
+      }
+      exportUI();
       return;
     }
     const a = document.createElement('a');           // plain download, for when this page is hosted on its own site
-    a.href = gif.url; a.download = gif.name;
+    a.href = url; a.download = name;
     document.body.appendChild(a); a.click(); a.remove();
-    status.textContent = 'If no download started, right-click (or press and hold) the preview and choose Save image.';
+    xp.status = 'Saving ' + name + '.';
+    exportUI();
   }
+  function saveMovie() { if (xp.blob) saveBlob(xp.blob, xp.url, xp.name, 'movie'); }
+  function saveImage() {
+    const plan = exportPlan(false);
+    if (xp.state === 'busy' || !plan || !model.atoms.length) return;
+    const c = exportContext(plan);
+    exportFrame(plan, c, 0, true);
+    c.canvas.toBlob(function (blob) {
+      if (!blob) { xp.status = 'The image could not be made.'; exportUI(); return; }
+      const url = URL.createObjectURL(blob);
+      saveBlob(blob, url, exportName('png'), 'image').then(function () { setTimeout(function () { URL.revokeObjectURL(url); }, 60000); });
+    }, 'image/png');
+  }
+  function exportGo() { if (xp.state === 'busy') xp.cancel = true; else if (spinningNow()) makeMovie(); else saveImage(); }
 
   let pendingModel = true, pendingStereo = true;
   function frame(t) {
@@ -2251,75 +2511,140 @@ if (typeof module !== 'undefined' && module.exports) module.exports = { Ops, pre
     if (dt < 31) return;                           // about 30 frames a second is plenty
     if (dirty) { pendingModel = pendingStereo = true; dirty = false; }
     const spinning = settings.playing && model.atoms.length > 0;
-    const shimmering = settings.dots === 'shimmer' && !reveal && !patternImage();
+    const shimmering = !reveal && (patternImage() ? pictureMoving() : settings.dots !== 'frozen');     // a pattern that moves by itself: redraw every frame
+    if (settings.picMotion === 'drift' && shimmering) driftClock += Math.min(dt, 100) / 1000;
     lastDraw = t;
-    if (!pendingModel && !pendingStereo && !spinning && !shimmering) return;
-    if (spinning) Q = orthonormalize(matMul(rotY(settings.speed * Math.min(dt, 100) / 1000), Q));
+    if (!pendingModel && !pendingStereo && !spinning && !shimmering) {
+      if (refineAt && t >= refineAt) { refineAt = 0; drawStereo(matMul(rotX(TILT), Q), true); }    // still picture: finest grid
+      return;
+    }
+    if (spinning) { const step = settings.speed * Math.min(dt, 100) / 1000; Q = orthonormalize(matMul(rotY(step), Q)); turned += step; }
     const M = matMul(rotX(TILT), Q);
     /* a change is always drawn once; continuous animation only runs while the canvas is on screen */
     if (pendingModel || (spinning && onScreen($('model')))) { drawModel(M); pendingModel = false; }
-    if (pendingStereo || ((spinning || shimmering) && onScreen($('stereo')))) { drawStereo(M); pendingStereo = false; }
+    if (pendingStereo || ((spinning || shimmering) && onScreen($('stereo')))) {
+      drawStereo(M, false); pendingStereo = false;
+      refineAt = spinning || shimmering || reveal || !patternImage() ? 0 : t + 220;       // once a picture pattern is still: finest grid
+    }
   }
 
   /* ---------- controls ---------- */
   function pressGroup(selector, match) {
     document.querySelectorAll(selector).forEach(function (b) { b.setAttribute('aria-pressed', match(b) ? 'true' : 'false'); });
   }
+  let patNote = '';                               // a one-off message for the pattern row
   function syncControls() {
     pressGroup('[data-view]', function (b) { return b.dataset.view === settings.view; });
     pressGroup('[data-dots]', function (b) { return b.dataset.dots === settings.dots; });
     pressGroup('[data-palette]', function (b) { return b.dataset.palette === settings.palette; });
     pressGroup('[data-pattern]', function (b) { return b.dataset.pattern === settings.pattern; });
+    pressGroup('[data-relief]', function (b) { return b.dataset.relief === settings.relief; });
+    pressGroup('[data-picmotion]', function (b) { return b.dataset.picmotion === settings.picMotion; });
     const picture = settings.pattern !== 'dots';
     $('controls').classList.toggle('picture', picture);
-    $('controls').classList.toggle('shimmering', !picture && settings.dots === 'shimmer');
-    $('fade').value = settings.fade; $('fade-out').textContent = settings.fade ? Math.round(settings.fade * 100) + '%' : 'off';
+    $('atom').value = settings.atom; $('bond').value = settings.bond;
+    $('atom-out').textContent = settings.atom >= 0.995 ? 'space-filling' : Math.abs(settings.atom) < 0.005 ? 'ball and stick' : settings.atom < 0 ? 'small' : Math.round(settings.atom * 100) + '% of full size';
+    $('bond-out').textContent = settings.bond.toFixed(1) + '\u00d7';
     $('zoom').value = settings.zoom; $('zoom-out').textContent = settings.zoom.toFixed(2).replace(/0$/, '') + '\u00d7';
-    $('pat-note').textContent = settings.pattern === 'custom' ? 'Using your own picture. It stays in this browser tab and is not uploaded anywhere.' : '';
+    const builtIn = builtInPattern(settings.pattern);
+    if (patNote) { $('pat-note').textContent = patNote; patNote = ''; }
+    else $('pat-note').textContent = ownImages[settings.pattern] ? 'Using your own picture. Your pictures stay in this browser tab until it is closed or reloaded, and are not uploaded anywhere.' : builtIn ? builtIn.label + '.' : '';
     $('play').textContent = settings.playing ? 'Pause spin' : 'Spin';
     $('max-play').textContent = settings.playing ? 'Pause spin' : 'Spin';
     $('play').setAttribute('aria-pressed', settings.playing ? 'true' : 'false');
     $('reveal').setAttribute('aria-pressed', reveal ? 'true' : 'false');
     $('reveal').textContent = reveal ? 'Hide the answer' : 'Show the answer';
-    $('show-h').checked = settings.showH;
-    $('speed').value = settings.speed; $('depth').value = settings.depth; $('dot').value = settings.dot;
+    $('show-h').checked = settings.showH; $('flow').checked = settings.flow;
+    $('speed').value = speedToSlider(settings.speed); $('dot').value = settings.dot;
     if (settings.strip) { $('strip').value = settings.strip; $('strip-out').textContent = settings.strip + ' px'; }
     $('speed-out').textContent = Math.round(2 * Math.PI / settings.speed) + ' s per turn';
-    $('depth-out').textContent = settings.depth < 0.28 ? 'shallow' : settings.depth > 0.42 ? 'deep' : 'medium';
     $('dot-out').textContent = settings.dot + ' px';
     $('view-hint').textContent = settings.view === 'cross'
       ? 'Cross your eyes slightly until the two white dots become three.'
       : 'Look through the screen, as if at something far behind it, until the two white dots become three.';
+    exportUI();
   }
   function bindControls() {
     document.querySelectorAll('[data-view]').forEach(function (b) { b.addEventListener('click', function () { settings.view = b.dataset.view; commit(); }); });
     document.querySelectorAll('[data-dots]').forEach(function (b) { b.addEventListener('click', function () { settings.dots = b.dataset.dots; frozenOffset = { x: (Math.random() * 512) | 0, y: (Math.random() * 512) | 0 }; commit(); }); });
     document.querySelectorAll('[data-palette]').forEach(function (b) { b.addEventListener('click', function () { settings.palette = b.dataset.palette; commit(); }); });
+    document.querySelectorAll('[data-picmotion]').forEach(function (b) { b.addEventListener('click', function () { settings.picMotion = b.dataset.picmotion; commit(); }); });
+    document.querySelectorAll('[data-relief]').forEach(function (b) { b.addEventListener('click', function () { settings.relief = b.dataset.relief; commit(); }); });
     $('play').addEventListener('click', function () { settings.playing = !settings.playing; commit(); });
     $('reveal').addEventListener('click', function () { reveal = !reveal; commit(); });
     $('show-h').addEventListener('change', function () { settings.showH = $('show-h').checked; extents = null; commit(); });
+    $('flow').addEventListener('change', function () { settings.flow = $('flow').checked; commit(); });
     $('reset-view').addEventListener('click', function () { Q = [1, 0, 0, 0, 1, 0, 0, 0, 1]; extents = null; dirty = true; });
-    [['speed', 'speed'], ['depth', 'depth'], ['strip', 'strip'], ['dot', 'dot'], ['zoom', 'zoom'], ['fade', 'fade']].forEach(function (p) {
+    [['strip', 'strip'], ['dot', 'dot'], ['zoom', 'zoom']].forEach(function (p) {
       $(p[0]).addEventListener('input', function () { settings[p[1]] = +$(p[0]).value; commit(); });
     });
-    function commit() { dirty = true; syncControls(); save(); gifInfo(); }
+    $('speed').addEventListener('input', function () { settings.speed = sliderToSpeed(+$('speed').value); commit(); });
+    ['atom', 'bond'].forEach(function (id) {       // model style: changes the size of everything, so refit
+      $(id).addEventListener('input', function () { settings[id] = +$(id).value; applyStyle(); commit(); });
+    });
+    function commit() { dirty = true; syncControls(); save(); }
 
     /* patterns: random dots, or the viewer's own picture */
     function choose(id) { settings.pattern = id; commit(); }
     $('pat-dots').addEventListener('click', function () { choose('dots'); });
-    $('pat-custom').addEventListener('click', function () { if (customImage) choose('custom'); });
+    PICTURES.forEach(function (q) {                 // one thumbnail button per built-in picture
+      const im = new Image(), b = document.createElement('button');
+      im.alt = ''; im.onload = function () { if (settings.pattern === q.id) { dirty = true; exportUI(); } };
+      im.src = q.src; pictureImages[q.id] = im;
+      b.className = 'pat'; b.id = 'pat-' + q.id; b.dataset.pattern = q.id; b.title = q.label;
+      b.setAttribute('aria-label', 'Pattern: ' + q.label); b.setAttribute('aria-pressed', 'false');
+      b.appendChild(im);
+      b.addEventListener('click', function () { choose(q.id); });
+      $('patterns').insertBefore(b, $('pat-upload'));
+    });
+    const toDraw = [];
+    DRAWN.forEach(function (q) {                    // one thumbnail per pattern the page draws; drawn a moment after the page opens
+      const im = new Image(), b = document.createElement('button');
+      im.alt = ''; im.onload = function () { if (settings.pattern === q.id) { dirty = true; exportUI(); } };
+      pictureImages[q.id] = im;
+      b.className = 'pat'; b.id = 'pat-' + q.id; b.dataset.pattern = q.id; b.title = q.label;
+      b.setAttribute('aria-label', 'Pattern: ' + q.label); b.setAttribute('aria-pressed', 'false');
+      b.appendChild(im);
+      b.addEventListener('click', function () { if (!im.src) im.src = drawnSource(q); choose(q.id); });
+      $('patterns').insertBefore(b, $('pat-upload'));
+      if (settings.pattern === q.id) im.src = drawnSource(q); else toDraw.push([q, im]);
+    });
+    (function next() {
+      const job = toDraw.shift();
+      if (!job) return;
+      if (!job[1].src) job[1].src = drawnSource(job[0]);
+      setTimeout(next, 80);
+    })();
     $('pat-upload').addEventListener('click', function () { $('pat-file').click(); });
-    $('pat-file').addEventListener('change', function () {
-      const f = $('pat-file').files && $('pat-file').files[0];
-      if (!f) return;
-      const im = new Image(), url = URL.createObjectURL(f);
-      im.onload = function () {
-        customImage = im; tileCache = null;
-        const thumb = $('pat-custom'); thumb.textContent = ''; const t = new Image(); t.alt = ''; t.src = url; thumb.appendChild(t); thumb.hidden = false;
-        choose('custom');
-      };
-      im.onerror = function () { $('pat-note').textContent = 'That file could not be read as a picture. Try a JPEG or PNG.'; };
-      im.src = url;
+    $('pat-file').addEventListener('change', function () {          // any number of pictures; each gets its own thumbnail for the session
+      const files = Array.prototype.slice.call($('pat-file').files || []);
+      const loaded = [];
+      let waiting = files.length, bad = 0, full = 0;
+      function settle() {
+        if (--waiting) return;
+        let first = null;
+        loaded.forEach(function (L) {               // thumbnails in the order the files were given
+          if (!L) return;
+          const id = 'own-' + (++ownCount), b = document.createElement('button'), t = new Image();
+          ownImages[id] = L.im;
+          b.className = 'pat'; b.id = 'pat-' + id; b.dataset.pattern = id; b.title = 'Your picture ' + ownCount + ': ' + L.name;
+          b.setAttribute('aria-label', 'Pattern: your picture ' + ownCount); b.setAttribute('aria-pressed', 'false');
+          t.alt = ''; t.src = L.url; b.appendChild(t);
+          b.addEventListener('click', function () { choose(id); });
+          $('patterns').insertBefore(b, $('pat-upload'));
+          if (!first) first = id;
+        });
+        patNote = (bad ? bad + (bad > 1 ? ' files' : ' file') + ' could not be read as a picture. Try JPEG or PNG. ' : '') +
+          (full ? 'There is room for ' + OWN_MAX + ' of your own pictures; reload the page to start again.' : '');
+        if (first) choose(first); else syncControls();     // show the first picture of the batch
+      }
+      files.forEach(function (f, i) {
+        if (ownCount + i >= OWN_MAX) { full++; settle(); return; }
+        const im = new Image(), url = URL.createObjectURL(f);
+        im.onload = function () { loaded[i] = { im: im, url: url, name: f.name }; settle(); };
+        im.onerror = function () { URL.revokeObjectURL(url); bad++; settle(); };
+        im.src = url;
+      });
       $('pat-file').value = '';
     });
 
@@ -2334,17 +2659,18 @@ if (typeof module !== 'undefined' && module.exports) module.exports = { Ops, pre
       else if (e.key === ' ' && !(e.target && e.target.tagName === 'BUTTON')) { e.preventDefault(); settings.playing = !settings.playing; commit(); wake(); }
     });
 
-    /* GIF export */
-    $('gif-open').addEventListener('click', function () {
-      const open = $('gif-panel').hidden;
-      $('gif-panel').hidden = !open; $('gif-open').setAttribute('aria-expanded', open ? 'true' : 'false');
-      if (open) gifInfo();
+    /* export */
+    $('xp-open').addEventListener('click', function () {
+      const open = $('xp-panel').hidden;
+      $('xp-panel').hidden = !open; $('xp-open').setAttribute('aria-expanded', open ? 'true' : 'false');
+      exportUI();
     });
-    $('gif-close').addEventListener('click', function () { gif.cancel = true; $('gif-panel').hidden = true; $('gif-open').setAttribute('aria-expanded', 'false'); });
-    $('gif-width').addEventListener('change', gifInfo); $('gif-frames').addEventListener('change', gifInfo);
-    $('gif-make').addEventListener('click', makeGif);
-    $('gif-cancel').addEventListener('click', function () { gif.cancel = true; });
-    $('gif-save').addEventListener('click', saveGif);
+    $('xp-close').addEventListener('click', function () { xp.cancel = true; $('xp-panel').hidden = true; $('xp-open').setAttribute('aria-expanded', 'false'); });
+    $('xp-go').addEventListener('click', exportGo);
+    $('xp-cancel').addEventListener('click', function () { xp.cancel = true; });
+    $('xp-save').addEventListener('click', saveMovie);
+    $('max-export').addEventListener('click', function () { exportGo(); wake(); });
+    $('max-save').addEventListener('click', function () { saveMovie(); wake(); });
 
     /* drawing tools */
     const tools = document.querySelectorAll('.tool');
@@ -2380,7 +2706,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = { Ops, pre
     function turnBy(dx, dy) {
       const turn = matMul(rotY(dx), rotX(dy));
       Q = orthonormalize(matMul(matMul(rotX(-TILT), matMul(turn, rotX(TILT))), Q));
-      extents = null; dirty = true;
+      extents = null; dirty = true; turned += dx;
     }
     function attachTurn(el, gain) {
       let grab = null;
@@ -2419,10 +2745,16 @@ if (typeof module !== 'undefined' && module.exports) module.exports = { Ops, pre
     if (saved.v !== STATE_VERSION) saved = {};
     if (saved.settings) Object.keys(settings).forEach(function (k) { if (typeof saved.settings[k] === typeof settings[k]) settings[k] = saved.settings[k]; });
     if (!PALETTES[settings.palette]) settings.palette = 'ink';
-    settings.speed = Math.max(0.2, Math.min(2, settings.speed)); settings.depth = Math.max(0.2, Math.min(0.5, settings.depth));
+    settings.speed = Math.max(2 * Math.PI / SLOWEST, Math.min(2 * Math.PI / FASTEST, settings.speed));
     settings.dot = Math.max(1, Math.min(4, Math.round(settings.dot)));
-    settings.zoom = Math.max(1, Math.min(4, settings.zoom)); settings.fade = Math.max(0, Math.min(0.85, settings.fade));
-    settings.pattern = 'dots';                      // an own picture lives only in the open tab, so every visit starts on dots
+    settings.zoom = Math.max(1, Math.min(4, settings.zoom));
+    if (['shimmer', 'twinkle', 'frozen'].indexOf(settings.dots) < 0) settings.dots = 'frozen';
+    if (settings.relief !== 'flat' && !RELIEF_SCALE[settings.relief]) settings.relief = 'flat';
+    settings.atom = Math.max(-0.15, Math.min(1, settings.atom)); settings.bond = Math.max(0.4, Math.min(2.5, settings.bond));
+    applyStyle();
+    /* a built-in picture is remembered; an own picture lives only in the open tab, so that falls back to the first built-in one */
+    if (settings.pattern !== 'dots' && !builtInPattern(settings.pattern)) settings.pattern = PICTURES.length ? PICTURES[0].id : 'dots';
+    if (['still', 'drift', 'shimmer'].indexOf(settings.picMotion) < 0) settings.picMotion = 'still';
     editor = createEditor($('editor'), { colors: colours, onChange: rebuild });
     const groups = {};
     PRESETS.forEach(function (p) {                  // fill the examples menu
@@ -2438,7 +2770,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = { Ops, pre
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { editor.redraw(); });
     if (window.claude && window.claude.hot && window.claude.hot.snapshot) window.claude.hot.snapshot(snapshot);
     if (window.claude && window.claude.use) {       // the host's save dialog, when this page runs inside Claude
-      try { window.claude.use('downloads').then(function (d) { gif.downloads = d; }).catch(function () {}); } catch (e) { /* plain download instead */ }
+      try { window.claude.use('downloads').then(function (d) { xp.downloads = d; }).catch(function () {}); } catch (e) { /* plain download instead */ }
     }
     requestAnimationFrame(frame);
   }
